@@ -1,4 +1,4 @@
-﻿<div align="right">
+<div align="right">
   <b>🌐 Language:</b> <a href="README.md">🇺🇸 English</a> | 🇧🇷 Português (Brasil)
 </div>
 
@@ -148,6 +148,19 @@ The installer detects your Windows UI language preference and creates shortcuts 
 **MIT License** — Free for personal and commercial use. See [LICENSE](LICENSE).
 
 ---
+
+
+---
+
+## 💻 Roda em Qualquer PC Windows (3 Perfis de Hardware)
+
+Como o consumo inicial de contexto foi reduzido em **-96% (602 tokens)**, você não precisa de um computador caro para usar este kit:
+
+| Perfil de Máquina | Configuração | Modo Recomendado | Consumo de Memória |
+| :--- | :--- | :--- | :--- |
+| **🟢 Nível 1: Notebook Básico / Escritório** | **4 GB – 8 GB RAM** (Vídeo integrado / CPU antiga) | **100% Modo Nuvem** (Google Gemini 3.5 Flash Lite / OpenRouter Free) | **~0,7 GB RAM** / 0% GPU |
+| **🟡 Nível 2: PC Intermediário** | **16 GB RAM** + **6 GB – 8 GB VRAM** (GTX 1660 / RTX 3060 / RX 6600) | **Híbrido Nuvem + Ollama** (qwen2.5-coder:7b / qwen3:8b) | **~6,5 GB RAM** / **~5,5 GB VRAM** |
+| **🟣 Nível 3: Workstation / Gamer** | **24 GB – 32 GB+ RAM** + **12 GB+ VRAM** (RX 6750 XT / RTX 4070+) | **Híbrido Nuvem + [Niko1221/Strata](https://github.com) 125B** + Limpeza RAM | **~23,6 GB RAM** / **~10,8 GB VRAM** |
 
 ## 🤝 Contributing
 

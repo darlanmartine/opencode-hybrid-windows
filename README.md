@@ -1,4 +1,4 @@
-﻿<div align="right"><b>🌐 Language:</b> 🇺🇸 English | <a href="README.pt-BR.md">🇧🇷 Português</a> | <a href="https://google.com">🇪🇸 Español</a> | <a href="https://google.com">🇫🇷 Français</a> | <a href="https://google.com">🇩🇪 Deutsch</a> | <a href="https://google.com">🇨🇳 中文</a> | <a href="https://google.com">🇯🇵 日本語</a></div>
+<div align="right"><b>🌐 Language:</b> 🇺🇸 English | <a href="README.pt-BR.md">🇧🇷 Português</a> | <a href="https://google.com">🇪🇸 Español</a> | <a href="https://google.com">🇫🇷 Français</a> | <a href="https://google.com">🇩🇪 Deutsch</a> | <a href="https://google.com">🇨🇳 中文</a> | <a href="https://google.com">🇯🇵 日本語</a></div>
 
 # 🚀 OpenCode + Strata Hybrid (Windows Productivity Kit)
 
@@ -146,6 +146,19 @@ The installer detects your Windows UI language preference and creates shortcuts 
 **MIT License** — Free for personal and commercial use. See [LICENSE](LICENSE).
 
 ---
+
+
+---
+
+## 💻 Runs on Any Windows PC (3 Hardware Profiles)
+
+Because initial prompt overhead is trimmed by **-96% (602 tokens)**, you don't need an expensive workstation to use this kit:
+
+| Hardware Tier | Specs | Recommended Setup | Memory Footprint |
+| :--- | :--- | :--- | :--- |
+| **🟢 Tier 1: Basic / Office Laptop** | **4 GB – 8 GB RAM** (Integrated GPU / Old CPU) | **100% Cloud Mode** (Google Gemini 3.5 Flash Lite / OpenRouter Free) | **~0.7 GB RAM** / 0% GPU |
+| **🟡 Tier 2: Mid-Range PC** | **16 GB RAM** + **6 GB – 8 GB VRAM** (GTX 1660 / RTX 3060 / RX 6600) | **Hybrid Cloud + Ollama** (qwen2.5-coder:7b / qwen3:8b) | **~6.5 GB RAM** / **~5.5 GB VRAM** |
+| **🟣 Tier 3: Workstation / Gaming** | **24 GB – 32 GB+ RAM** + **12 GB+ VRAM** (RX 6750 XT / RTX 4070+) | **Hybrid Cloud + [Niko1221/Strata](https://github.com) 125B** + 1-Click RAM Cleanup | **~23.6 GB RAM** / **~10.8 GB VRAM** |
 
 ## 🤝 Contributing
 
