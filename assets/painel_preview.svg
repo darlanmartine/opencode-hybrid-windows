@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://w3.org" width="580" height="460" viewBox="0 0 580 460">
+  <rect width="580" height="460" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="445" y="14" width="110" height="24" rx="5" fill="#161b22" stroke="#30363d"/>
+  <text x="500" y="30" fill="#8b949e" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle">Language: PT / EN</text>
+
+  <text x="290" y="64" fill="#f0f6fc" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle">OpenCode + Strata Hybrid</text>
+  <text x="290" y="86" fill="#8b949e" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Universal Hybrid AI Control Panel (All World Languages)</text>
+
+  <!-- RAM Card -->
+  <rect x="30" y="106" width="520" height="64" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="48" y="130" fill="#c9d1d9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold">System Memory (Live)  |  Memória RAM em Tempo Real</text>
+  <text x="48" y="154" fill="#3fb950" font-family="Consolas, monospace" font-size="14" font-weight="bold">Used / Usada: 5.4 GB  |  Free / Livre: 18.6 GB  (22%)</text>
+
+  <!-- Botao 1 -->
+  <rect x="30" y="186" width="520" height="66" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="290" y="213" fill="#58a6ff" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Cloud Mode (OpenRouter / Groq Free)</text>
+  <text x="290" y="235" fill="#c9d1d9" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">1.4s responses  •  Zero GPU usage  •  Keeps browser open</text>
+
+  <!-- Botao 2 -->
+  <rect x="30" y="266" width="520" height="66" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="290" y="293" fill="#a371f7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Local 125B Mode (Niko1221/Strata Offline)</text>
+  <text x="290" y="315" fill="#c9d1d9" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">100% Offline  •  Zero data usage  •  Unlimited local tokens</text>
+
+  <!-- Botao 3 -->
+  <rect x="30" y="346" width="520" height="66" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="290" y="373" fill="#f85149" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Free RAM &amp; Stop Local AI</text>
+  <text x="290" y="395" fill="#c9d1d9" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">Kills background LLM processes &amp; flushes DNS cache</text>
+
+  <text x="290" y="438" fill="#8b949e" font-family="Consolas, monospace" font-size="11" text-anchor="middle">Ready (Auto-language active)  |  Pronto</text>
+</svg>
