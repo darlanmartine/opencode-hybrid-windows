@@ -24,9 +24,9 @@ This project bridges both worlds with **3 one-click Desktop shortcuts**, **-96% 
 
 Tested on Windows (24 GB DDR4 RAM, 12 GB VRAM GPU, NVMe SSD):
 
-![Performance Benchmark](assets/performance_benchmark.svg)
+![Performance Benchmark](assets/performance_benchmark.png)
 
-![Hardware Footprint](assets/hardware_footprint.svg)
+![Hardware Footprint](assets/hardware_footprint.png)
 
 ---
 
@@ -160,4 +160,6 @@ PRs welcome for:
 ## ⭐ Star History
 
 If this saves you time, consider starring the repo — it helps others discover the hybrid approach!
+
+
 
