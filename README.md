@@ -1,0 +1,163 @@
+﻿<div align="right"><b>🌐 Language:</b> 🇺🇸 English | <a href="README.pt-BR.md">🇧🇷 Português</a> | <a href="https://google.com">🇪🇸 Español</a> | <a href="https://google.com">🇫🇷 Français</a> | <a href="https://google.com">🇩🇪 Deutsch</a> | <a href="https://google.com">🇨🇳 中文</a> | <a href="https://google.com">🇯🇵 日本語</a></div>
+
+# 🚀 OpenCode + Strata Hybrid (Windows Productivity Kit)
+
+> **An open-source Windows toolkit to run terminal AI coding agents by seamlessly switching between ultra-fast Free Cloud APIs (1.4s) and Local 125B LLMs — with 1-click RAM/VRAM reclamation and automatic multi-language support.**
+
+![License MIT](https://shields.io)
+![Platform Windows](https://shields.io)
+![Multi-Language](https://shields.io)
+
+---
+
+## 💡 Why a Hybrid AI Architecture?
+
+Running terminal AI agents like **OpenCode** on Windows usually forces a painful trade-off:
+* **Cloud-Only:** Fast, but vulnerable to strict free-tier rate limits or high costs on large codebases.
+* **Local-Only:** Large models like `Qwen 3.8 Coder 125B` (via **Strata**) offer total privacy and unlimited usage, but consume ~23 GB of RAM and ~11 GB of VRAM, requiring manual cleanup before running heavy workloads, rendering, or games.
+
+This project bridges both worlds with **3 one-click Desktop shortcuts**, **-96% prompt context optimization**, **dynamic language matching**, and **1-word automation triggers**.
+
+---
+
+## 📊 Real-World Performance & Hardware Benchmarks
+
+Tested on Windows (24 GB DDR4 RAM, 12 GB VRAM GPU, NVMe SSD):
+
+![Performance Benchmark](assets/performance_benchmark.svg)
+
+![Hardware Footprint](assets/hardware_footprint.svg)
+
+---
+
+## ⚡ The 3 One-Click Operating Modes
+
+The installer automatically creates three `.bat` launchers on your Desktop (compatible with standard or **OneDrive** Desktops):
+
+| Desktop Shortcut | Best Used For | Hardware Footprint | Average Speed |
+| :--- | :--- | :--- | :--- |
+| **`Start-AI-Cloud.bat`** | **80% of daily work:** rapid coding, scripts, and debugging without closing browser tabs or apps. | **~0.7 GB RAM** / GPU idle | **1.4s – 5s** (OpenRouter Free) |
+| **`Start-AI-Local.bat`** | **20% heavy / offline tasks:** large files, full privacy, and zero daily token limits. | **~23.6 GB RAM** / **10.8 GB VRAM** | **8 – 14 tok/s** (Strata 125B) |
+| **`Stop-AI-Free-RAM.bat`** | **End of session / Heavy apps:** kills hidden local LLM processes, flushes DNS, and restores Explorer. | Reclaims **~19.5 GB RAM** | Instant (~2 seconds) |
+
+---
+
+## 🗣️ 1-Word Automation Triggers (`meupilot` Skill)
+
+Type a single word inside OpenCode to manage your system without writing prompts (works in English and Portuguese):
+
+* **`status`** — Checks free/total RAM, active processes, port `8080` status, and active default model.
+* **`clean`** / **`limpar`** — Closes heavy background browsers/apps (keeping terminal & GPU drivers safe) and flushes DNS.
+* **`pin-cloud`** / **`fixar-nuvem`** — Sets `OpenRouter Free` as the default startup model in `opencode.json`.
+* **`pin-local`** / **`fixar-local`** — Sets `Strata Local 125B` as the default startup model in `opencode.json`.
+
+---
+
+## 🛠️ Quick Installation (2 Minutes)
+
+1. Install **[OpenCode](https://opencode.ai)** on Windows *(and optionally **[Strata](https://github.com)** for local 125B inference)*.
+2. Get a free API key from **[OpenRouter](https://openrouter.ai)** (`sk-or-...`).
+3. Clone or download this repository, open **PowerShell** inside the folder, and run:
+   ```powershell
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   .\install.ps1
+   ```
+4. Choose your shortcut language: **1 = English** | **2 = Português PT-BR**.
+5. Use the **Cloud shortcut** for daily work. Run `/connect` once to paste your OpenRouter key.
+
+---
+
+## 🖥️ Visual Hybrid Panel (`painel_hibrido.py`)
+
+A modern **Dark Mode (#0d1117)** graphical control panel built with pure **tkinter** (zero external dependencies):
+
+* Live Windows RAM gauge (total / used / free) refreshing every **2 seconds**.
+* 3 large one-click buttons mirroring the Desktop shortcuts:
+  * **⚡ Modo NuvCloud (OpenRouter Free)** — opens OpenCode in your user folder without closing anything.
+  * **🧠 Modo Local 125B (Strata)** — quietly closes heavy browsers, then launches the Strata server + OpenCode.
+  * **🧹 Liberar Memory & Encerrar IA** — kills local `strata / opencode / node-llama` processes and reclaims RAM.
+* Fully bilingual interface (Portuguese / English).
+
+```powershell
+python painel_hibrido.py
+```
+
+---
+
+## 📁 Repository Structure
+
+```
+opencode-strata-hybrid/
+├── install.ps1              # Universal bilingual installer
+├── painel_hibrido.py        # Dark-mode tkinter visual panel (live RAM + 3 modes)
+├── generate_charts.py       # Generates global benchmark charts
+├── assets/                  # Chart images (auto-generated)
+├── .gitignore
+├── LICENSE                  # MIT License
+├── README.md                # This file (English default)
+└── README.pt-BR.md          # Portuguese (Brazil) version
+```
+
+---
+
+## 🔧 Manual Configuration (Optional)
+
+If you prefer manual setup, the installer does the following:
+
+**`$env:USERPROFILE\.config\opencode\opencode.json`** — Hybrid provider config:
+```json
+{
+  "$schema": "https://opencode.ai",
+  "provider": {
+    "strata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Strata Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "strata"
+      },
+      "models": {
+        "qwen3.8-flash-next-coder-iq1_m": {
+          "name": "Qwen 3.8 Coder IQ1_M (Local)",
+          "limit": { "context": 32768, "output": 4096 },
+          "options": { "reasoningEffort": "low" }
+        }
+      }
+    }
+  },
+  "model": "openrouter/nvidia/nemotron-3-ultra-253b-a12b:free"
+}
+```
+
+**Skills installed to `$env:USERPROFILE\.config\opencode\skills\`:**
+- `strata-turbo` — Speed & context optimization
+- `meupilot` — 1-word triggers (status, clean/limpar, pin-cloud/fixar-nuvem, pin-local/fixar-local)
+
+---
+
+## 🌍 Multi-Language Support
+
+The installer detects your Windows UI language preference and creates shortcuts accordingly. The `meupilot` skill **dynamically matches** the language of your prompt — reply in English, Portuguese, Spanish, or any language you use.
+
+---
+
+## 📜 License
+
+**MIT License** — Free for personal and commercial use. See [LICENSE](LICENSE).
+
+---
+
+## 🤝 Contributing
+
+PRs welcome for:
+- Additional language localizations
+- New benchmark scenarios
+- Improved process cleanup logic
+- ARM64 / Linux compatibility layers
+
+---
+
+## ⭐ Star History
+
+If this saves you time, consider starring the repo — it helps others discover the hybrid approach!
+
