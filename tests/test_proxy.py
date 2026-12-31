@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from proxy_hibrido import safe_eval_math, symbolic_validate_output, mask_pii_and_compress
 
 class TestHybridEngine(unittest.TestCase):
@@ -18,7 +18,7 @@ class TestHybridEngine(unittest.TestCase):
         self.assertTrue(symbolic_validate_output(invalid).startswith("AST_WARN"))
 
     def test_pii_masking_and_compression(self):
-        msgs = [{"role": "user", "content": "Meu CPF e 123.456.789-00 e email teste@dominio.com\n\n\n\nFim"}]
+        msgs = [{"role": "user", "content": "Meu CPF e 123.456.789-00 e email teste@dominio.com\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFim"}]
         cleaned, saved = mask_pii_and_compress(msgs)
         content = cleaned[0]["content"]
         self.assertNotIn("123.456.789-00", content)
