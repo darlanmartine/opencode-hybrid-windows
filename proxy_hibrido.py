@@ -131,8 +131,8 @@ def sanitize_deepseek_payload(payload, model_name):
     clean_msgs = []
     for m in raw_msgs:
         role = m.get("role", "user")
-        if role == "developer":
-            role = "system"
+        if role in ("developer", "system") and len(clean_msgs) > 0:
+            role = "user"
         item = {"role": role}
         cnt = m.get("content")
         item["content"] = cnt if isinstance(cnt, str) else (json.dumps(cnt, ensure_ascii=False) if cnt is not None else "")
@@ -193,7 +193,7 @@ class HybridHandler(BaseHTTPRequestHandler):
 
         exact_calc = safe_eval_math(last_user)
         if exact_calc:
-            clean_msgs = list(clean_msgs) + [{"role": "system", "content": f"[PC SYMBOLIC MATH VERIFIED]: {exact_calc}"}]
+            if clean_msgs and clean_msgs[0].get("role") == "system": clean_msgs[0]["content"] += f"\n[PC SYMBOLIC MATH VERIFIED]: {exact_calc}"
         payload["messages"] = clean_msgs
 
         full_text = json.dumps(clean_msgs, ensure_ascii=False)
