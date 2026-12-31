@@ -118,6 +118,39 @@ def open_upstream(url, payload, key="local", timeout=90):
     )
     return urllib.request.urlopen(req, timeout=timeout)
 
+
+def clean_schema_for_deepseek(obj):
+    if isinstance(obj, dict):
+        return {k: clean_schema_for_deepseek(v) for k, v in obj.items() if k not in ("$schema", "strict", "additionalProperties", "default")}
+    if isinstance(obj, list):
+        return [clean_schema_for_deepseek(i) for i in obj]
+    return obj
+
+def sanitize_deepseek_payload(payload, model_name):
+    raw_msgs = payload.get("messages", [])
+    clean_msgs = []
+    for m in raw_msgs:
+        role = m.get("role", "user")
+        if role == "developer":
+            role = "system"
+        item = {"role": role}
+        cnt = m.get("content")
+        item["content"] = cnt if isinstance(cnt, str) else (json.dumps(cnt, ensure_ascii=False) if cnt is not None else "")
+        if m.get("tool_calls"):
+            item["tool_calls"] = m["tool_calls"]
+        if m.get("tool_call_id"):
+            item["tool_call_id"] = m["tool_call_id"]
+        clean_msgs.append(item)
+    out = {"model": model_name, "messages": clean_msgs, "max_tokens": min(int(payload.get("max_tokens", 4096)), 8192)}
+    for k in ("temperature", "top_p", "stream", "stop"):
+        if payload.get(k) is not None:
+            out[k] = payload[k]
+    if payload.get("tools"):
+        out["tools"] = clean_schema_for_deepseek(payload["tools"])
+    if payload.get("tool_choice") is not None:
+        out["tool_choice"] = payload["tool_choice"]
+    return out
+
 class HybridHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -199,7 +232,7 @@ class HybridHandler(BaseHTTPRequestHandler):
         last_err = "Start Strata (8080) or check OpenRouter API Key."
         if user_key:
             for m_cloud in list(DYNAMIC_FREE_MODELS):
-                clean_p_msgs = [{**{k: v for k, v in m.items() if k in ("role", "content", "name", "tool_calls", "tool_call_id")}, "content": (m.get("content") if isinstance(m.get("content"), str) else json.dumps(m.get("content"), ensure_ascii=False) if m.get("content") is not None else "")} for m in payload.get("messages", [])]; cp = {"model": m_cloud, "messages": clean_p_msgs, "max_tokens": min(int(payload.get("max_tokens", 4096)), 8192)}; cp.update({k: v for k, v in payload.items() if k in ("temperature", "top_p", "stream", "stop") and v is not None})
+                cp = sanitize_deepseek_payload(payload, m_cloud)
                 ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, user_key, is_stream, cache_key, t0, f"CLOUD ({m_cloud.split('/')[-1][:14]})", len(full_text), False)
                 if ok: return
                 last_err = f"{m_cloud}: {err_msg}"
