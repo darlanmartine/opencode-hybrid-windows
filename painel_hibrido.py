@@ -26,17 +26,26 @@ except Exception:
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROXY_HOST = "127.0.0.1"
 PROXY_PORT = 4000
+VERSION = "5.0.0"
+
+LOCAL_PROFILES = {
+    "MICRO_IA_RAPIDA": {"label_pt": "Micro-IA Rápida (1B–4B)", "label_en": "Fast Micro-AI (1B–4B)", "label_es": "Micro-IA Rápida (1B–4B)"},
+    "125B_COMPRIMIDO": {"label_pt": "125B Comprimido (Esboço 120 tok)", "label_en": "125B Compressed (Draft 120 tok)", "label_es": "125B Comprimido (Esbozo 120 tok)"}
+}
 
 def detect_local_gguf():
     home = os.path.expanduser("~")
     for pat in [os.path.join(home, ".strata", "**", "*.gguf"), os.path.join(home, "AppData", "**", "strata", "**", "*.gguf"), os.path.join(home, "Downloads", "*.gguf")]:
-        found = glob.glob(pat, recursive=True)
-        if found: return os.path.basename(found[0])
+        try:
+            found = glob.glob(pat, recursive=True)
+            if found: return os.path.basename(found[0])
+        except Exception:
+            continue
     return None
 
 def port_open(port):
     try:
-        with socket.create_connection((PROXY_HOST, port), timeout=0.25): return True
+        with socket.create_connection((PROXY_HOST, port), timeout=0.15): return True
     except OSError:
         return False
 
@@ -69,58 +78,76 @@ def connect_opencode_auto():
     data.setdefault("provider", {})
     data["provider"]["hybrid-cockpit"] = {
         "npm": "@ai-sdk/openai-compatible",
-        "name": "OpenCode Neuro-Symbolic Hybrid v4.2",
-        "options": {"baseURL": f"http://{PROXY_HOST}:{PROXY_PORT}/v1", "apiKey": "strata"},
-        "models": {"hybrid-neuro-symbolic-v4": {"name": "Neuro-Symbolic PC + Cloud v4.2"}}
+        "name": f"OpenCode Neuro-Symbolic Hybrid v{VERSION}",
+        "options": {"baseURL": f"http://{PROXY_HOST}:{PROXY_PORT}/v1", "apiKey": os.environ.get("OPENROUTER_API_KEY", "strata")},
+        "models": {f"hybrid-neuro-symbolic-v5": {"name": f"Neuro-Symbolic PC + Cloud v{VERSION}"}}
     }
-    data["model"] = "hybrid-cockpit/hybrid-neuro-symbolic-v4"
+    data["model"] = f"hybrid-cockpit/hybrid-neuro-symbolic-v5"
     with open(cfg_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
     return cfg_file
 
 TRANSLATIONS = {
     "PT": {
-        "sub": "Arquitetura Neuro-Simbólica v4.2 • PC Preciso (1B–4B) + Rede Produtiva",
+        "sub": f"Arquitetura Neuro-Simbólica v{VERSION} • PC Preciso (1B–4B) + Rede Produtiva",
         "status_title": "Pipeline Neuro-Simbólico em Tempo Real",
-        "model_lbl": "Micro-IA Local (Strata / Ollama):",
+        "profile_lbl": "Perfil de Inferência Local:",
         "key_btn": "🔑 Chave API Rede",
         "open_btn": "🚀 Abrir OpenCode",
         "m_hybrid": "⚡ Modo Neuro-Simbólico (Cálculo/AST no PC + Rede)",
         "m_cloud": "🌐 Forçar Modo Nuvem (Conecta & Abre OpenCode)",
         "m_local": "🔒 Somente Arquivo Local no PC (100% Offline)",
         "tray_btn": "🔽 Minimizar para Bandeja (Ctrl+Alt+H)",
-        "ready": "Pronto • Validação Simbólica AST/Math ativa"
+        "ready": "Pronto • Validação Simbólica AST/Math ativa",
+        "pc": "PC Local", "net": "Rede", "valid": "Última Validação Simbólica",
+        "lat": "Latência Média", "saved": "Tokens Economizados", "route": "Rota"
     },
     "EN": {
-        "sub": "Neuro-Symbolic Architecture v4.2 • Exact PC (1B–4B) + Productive Cloud",
+        "sub": f"Neuro-Symbolic Architecture v{VERSION} • Exact PC (1B–4B) + Productive Cloud",
         "status_title": "Live Neuro-Symbolic Pipeline",
-        "model_lbl": "Local Micro-AI (Strata / Ollama):",
+        "profile_lbl": "Local Inference Profile:",
         "key_btn": "🔑 Cloud API Key",
         "open_btn": "🚀 Launch OpenCode",
         "m_hybrid": "⚡ Neuro-Symbolic Mode (PC Math/AST + Cloud)",
         "m_cloud": "🌐 Force Cloud Mode (Link & Launch OpenCode)",
         "m_local": "🔒 Local PC File Only (100% Offline)",
         "tray_btn": "🔽 Minimize to Tray (Ctrl+Alt+H)",
-        "ready": "Ready • Symbolic AST/Math validation active"
+        "ready": "Ready • Symbolic AST/Math validation active",
+        "pc": "Local PC", "net": "Cloud", "valid": "Last Symbolic Validation",
+        "lat": "Avg Latency", "saved": "Tokens Saved", "route": "Route"
+    },
+    "ES": {
+        "sub": f"Arquitectura Neuro-Simbólica v{VERSION} • PC Preciso (1B–4B) + Nube Productiva",
+        "status_title": "Pipeline Neuro-Simbólico en Tiempo Real",
+        "profile_lbl": "Perfil de Inferencia Local:",
+        "key_btn": "🔑 Clave API Nube",
+        "open_btn": "🚀 Abrir OpenCode",
+        "m_hybrid": "⚡ Modo Neuro-Simbólico (Cálculo/AST en PC + Nube)",
+        "m_cloud": "🌐 Forzar Modo Nube (Conecta & Abre OpenCode)",
+        "m_local": "🔒 Solo Archivo Local en PC (100% Offline)",
+        "tray_btn": "🔽 Minimizar a Bandeja (Ctrl+Alt+H)",
+        "ready": "Listo • Validación Simbólica AST/Math activa",
+        "pc": "PC Local", "net": "Nube", "valid": "Última Validación Simbólica",
+        "lat": "Latencia Media", "saved": "Tokens Ahorrados", "route": "Ruta"
     }
 }
 
-current_lang = "PT" if (locale.getdefaultlocale()[0] or "").upper().startswith("PT") else "EN"
+current_lang = "PT" if (locale.getdefaultlocale()[0] or "").upper().startswith("PT") else ("ES" if (locale.getdefaultlocale()[0] or "").upper().startswith("ES") else "EN")
 detected_gguf = detect_local_gguf()
 ensure_proxy()
 
 root = tk.Tk()
-root.title("OpenCode Hybrid • Neuro-Symbolic Cockpit v4.2")
-root.geometry("510x580")
+root.title(f"OpenCode Hybrid • Neuro-Symbolic Cockpit v{VERSION}")
+root.geometry("510x620")
 root.configure(bg="#0d1117")
 root.resizable(False, False)
 
 hdr = tk.Frame(root, bg="#0d1117")
 hdr.pack(fill="x", padx=22, pady=(16, 4))
-tk.Label(hdr, text="⚡ Neuro-Symbolic Hybrid v4.2", font=("Segoe UI", 14, "bold"), fg="#f0f6fc", bg="#0d1117").pack(side="left")
+tk.Label(hdr, text=f"⚡ Neuro-Symbolic Hybrid v{VERSION}", font=("Segoe UI", 14, "bold"), fg="#f0f6fc", bg="#0d1117").pack(side="left")
 
 lang_var = tk.StringVar(value=current_lang)
-lang_menu = ttk.Combobox(hdr, textvariable=lang_var, values=["PT", "EN"], width=4, state="readonly")
+lang_menu = ttk.Combobox(hdr, textvariable=lang_var, values=["PT", "EN", "ES"], width=4, state="readonly")
 lang_menu.pack(side="right")
 
 sub_lbl = tk.Label(root, font=("Segoe UI", 9), fg="#8b949e", bg="#0d1117")
@@ -132,24 +159,42 @@ status_title_lbl = tk.Label(card, font=("Segoe UI", 9, "bold"), fg="#3fb950", bg
 status_title_lbl.pack(anchor="w", padx=12, pady=(8, 2))
 engine_lbl = tk.Label(card, text="PC Local: Verificando...  |  Rede: Verificando...", font=("Segoe UI", 9, "bold"), fg="#f0f6fc", bg="#161b22")
 engine_lbl.pack(anchor="w", padx=12)
-sym_lbl = tk.Label(card, text=f"Validação Simbólica: AST/MATH READY  •  Arquivo: {detected_gguf or 'Strata (8080)'}", font=("Segoe UI", 8), fg="#3fb950", bg="#161b22")
+sym_lbl = tk.Label(card, text="Validação: AST/MATH READY", font=("Segoe UI", 8), fg="#3fb950", bg="#161b22")
 sym_lbl.pack(anchor="w", padx=12)
-perf_lbl = tk.Label(card, text="Velocidade: -- ms  |  Tokens Poupados: 0  |  Rota: READY", font=("Segoe UI", 8), fg="#8b949e", bg="#161b22")
+perf_lbl = tk.Label(card, text="Latência: -- ms  |  Tokens: 0  |  Rota: READY", font=("Segoe UI", 8), fg="#8b949e", bg="#161b22")
 perf_lbl.pack(anchor="w", padx=12, pady=(2, 8))
 
+# ── Seletor de Perfil Local (v5.0.0) ──
 m_frame = tk.Frame(root, bg="#161b22", highlightbackground="#30363d", highlightthickness=1)
 m_frame.pack(fill="x", padx=22, pady=6)
-model_lbl = tk.Label(m_frame, font=("Segoe UI", 9, "bold"), fg="#58a6ff", bg="#161b22")
-model_lbl.pack(anchor="w", padx=12, pady=(8, 4))
+profile_lbl = tk.Label(m_frame, font=("Segoe UI", 9, "bold"), fg="#58a6ff", bg="#161b22")
+profile_lbl.pack(anchor="w", padx=12, pady=(8, 4))
+
+row_p = tk.Frame(m_frame, bg="#161b22")
+row_p.pack(fill="x", padx=12, pady=(0, 8))
+
+profile_keys = list(LOCAL_PROFILES.keys())
+
+def profile_label(key):
+    p = LOCAL_PROFILES[key]
+    return p.get(f"label_{current_lang.lower()}", p["label_pt"])
+
+profile_var = tk.StringVar(value=LOCAL_PROFILES["MICRO_IA_RAPIDA"]["label_pt"])
+profile_box = ttk.Combobox(row_p, textvariable=profile_var, values=[LOCAL_PROFILES[k]["label_pt"] for k in profile_keys], width=30, state="readonly")
+profile_box.pack(side="left", fill="x", expand=True)
+
+def on_profile_change(event=None):
+    selected_label = profile_var.get()
+    for k in profile_keys:
+        if LOCAL_PROFILES[k]["label_pt"] == selected_label:
+            send_cfg({"local_profile": k})
+            status_lbl.config(text=f"⚡ Perfil local alterado: {LOCAL_PROFILES[k]['label_pt']}", fg="#58a6ff")
+            break
+
+profile_box.bind("<<ComboboxSelected>>", on_profile_change)
 
 row_m = tk.Frame(m_frame, bg="#161b22")
 row_m.pack(fill="x", padx=12, pady=(0, 8))
-
-models_list = ["mistral-5-nemochonk-nano", "inkling-2-mini", "qwen3.8-flash-next", "qwen4-35b-a3b", "qwen2.5-coder:1.5b"]
-model_var = tk.StringVar(value=models_list[0])
-model_box = ttk.Combobox(row_m, textvariable=model_var, values=models_list, width=21, state="readonly")
-model_box.pack(side="left", padx=(0, 4))
-model_box.bind("<<ComboboxSelected>>", lambda e: send_cfg({"local_model": model_var.get()}))
 
 status_lbl = tk.Label(root, font=("Segoe UI", 9), fg="#3fb950", bg="#0d1117")
 
@@ -195,15 +240,15 @@ def toggle_win():
     else:
         root.withdraw()
 
-def make_btn(color, cmd):
+def makeBtn(color, cmd):
     b = tk.Button(root, font=("Segoe UI", 9, "bold"), fg=color, bg="#161b22", activebackground="#21262d", activeforeground=color, relief="flat", bd=0, highlightbackground="#30363d", highlightthickness=1, cursor="hand2", pady=8, command=cmd)
     b.pack(fill="x", padx=22, pady=4)
     return b
 
-btn_hybrid = make_btn("#3fb950", set_hybrid)
-btn_cloud = make_btn("#58a6ff", set_cloud)
-btn_local = make_btn("#a371f7", set_local)
-btn_tray = make_btn("#8b949e", toggle_win)
+btn_hybrid = makeBtn("#3fb950", set_hybrid)
+btn_cloud = makeBtn("#58a6ff", set_cloud)
+btn_local = makeBtn("#a371f7", set_local)
+btn_tray = makeBtn("#8b949e", toggle_win)
 status_lbl.pack(pady=(8, 0))
 
 if HAS_TRAY:
@@ -215,7 +260,7 @@ if HAS_TRAY:
         pystray.MenuItem("Abrir OpenCode", lambda i, it: root.after(0, launch_opencode)),
         pystray.MenuItem("Sair", lambda i, it: (i.stop(), root.after(0, root.destroy)))
     )
-    threading.Thread(target=pystray.Icon("HybridNeuro", img, "Neuro-Symbolic Hybrid v4.2", menu).run, daemon=True).start()
+    threading.Thread(target=pystray.Icon(f"HybridNeuro{VERSION}", img, f"Neuro-Symbolic Hybrid v{VERSION}", menu).run, daemon=True).start()
 
 if HAS_HOTKEY:
     try:
@@ -229,7 +274,7 @@ def apply_lang(event=None):
     t = TRANSLATIONS[current_lang]
     sub_lbl.config(text=t["sub"])
     status_title_lbl.config(text=t["status_title"])
-    model_lbl.config(text=t["model_lbl"])
+    profile_lbl.config(text=t["profile_lbl"])
     key_btn.config(text=t["key_btn"])
     open_btn.config(text=t["open_btn"])
     btn_hybrid.config(text=t["m_hybrid"])
@@ -237,20 +282,35 @@ def apply_lang(event=None):
     btn_local.config(text=t["m_local"])
     btn_tray.config(text=t["tray_btn"])
     status_lbl.config(text=t["ready"])
+    profile_box.config(values=[LOCAL_PROFILES[k][f"label_{current_lang.lower()}"] for k in profile_keys])
+    selected_key = None
+    for k in profile_keys:
+        if LOCAL_PROFILES[k]["label_pt"] == profile_var.get() or LOCAL_PROFILES[k][f"label_{current_lang.lower()}"] == profile_var.get():
+            selected_key = k
+            break
+    if selected_key:
+        profile_var.set(LOCAL_PROFILES[selected_key][f"label_{current_lang.lower()}"])
 
 def poll_stats():
     strata_ok = port_open(8080) or port_open(11434)
+    t = TRANSLATIONS[current_lang]
     pc_txt = "ONLINE" if strata_ok else "Standby"
     try:
         url = f"http://{PROXY_HOST}:{PROXY_PORT}/stats"
         with urllib.request.urlopen(url, timeout=0.4) as r:
             st = json.loads(r.read().decode("utf-8"))
-            cloud_txt = "KEY OK" if st.get("has_key") else "Sem Key (Clique 🔑)"
-            engine_lbl.config(text=f"PC Local: {pc_txt}  |  Rede: {cloud_txt}")
-            sym_lbl.config(text=f"Validação: {st.get('symbolic_status')}  •  Arquivo: {detected_gguf or 'Strata (8080)'}")
-            perf_lbl.config(text=f"Velocidade: {st.get('avg_ms',0)} ms  |  Tokens Poupados: {st.get('tokens_saved',0):,}  |  {st.get('last_action')}")
+            net_txt = "KEY OK" if st.get("has_key") else "Sem Key (Clique 🔑)"
+            sym_status = st.get("symbolic_status", "READY")
+            avg_ms = st.get("avg_ms", 0)
+            tokens_saved = st.get("tokens_saved", 0)
+            last_route = st.get("last_route", "IDLE")
+            local_profile = st.get("local_profile", "MICRO_IA_RAPIDA")
+            profile_desc = LOCAL_PROFILES.get(local_profile, {}).get(f"label_{current_lang.lower()}", local_profile)
+            engine_lbl.config(text=f"{t['pc']}: {pc_txt}  |  {t['net']}: {net_txt}")
+            sym_lbl.config(text=f"{t['valid']}: {sym_status}  •  Arquivo: {detected_gguf or 'Strata (8080)'}")
+            perf_lbl.config(text=f"{t['lat']}: {avg_ms} ms  |  {t['saved']}: {tokens_saved:,}  |  {t['route']}: {last_route}  •  Perfil: {profile_desc}")
     except Exception:
-        pass
+        engine_lbl.config(text=f"{t['pc']}: {pc_txt}  |  {t['net']}: --")
     root.after(2000, poll_stats)
 
 lang_menu.bind("<<ComboboxSelected>>", apply_lang)

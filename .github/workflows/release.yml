@@ -27,10 +27,10 @@ jobs:
 
       - name: Build Standalone EXE
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name "OpenCode-Strata-Cockpit" painel_hibrido.py
+          pyinstaller --noconfirm --onefile --windowed --name "OpenCode-Strata-Cockpit-v5" painel_hibrido.py
 
       - name: Attach EXE to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/OpenCode-Strata-Cockpit.exe
+          files: dist/OpenCode-Strata-Cockpit-v5.exe
           generate_release_notes: true
