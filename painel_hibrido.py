@@ -175,7 +175,8 @@ open_btn.pack(side="right", expand=True, fill="x", padx=2)
 def set_hybrid():
     ensure_proxy()
     send_cfg({"mode": "HYBRID_NEURO_SYMBOLIC"})
-    status_lbl.config(text="⚡ Modo Neuro-Simbólico: PC valida cálculos/AST + Rede executa!", fg="#3fb950")
+    launch_opencode()
+    status_lbl.config(text="⚡ Modo Neuro-Simbólico ativo e OpenCode aberto!", fg="#3fb950")
 
 def set_cloud():
     ensure_proxy()
