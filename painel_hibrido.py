@@ -176,7 +176,6 @@ def set_hybrid():
     ensure_proxy()
     send_cfg({"mode": "HYBRID_NEURO_SYMBOLIC"})
     launch_opencode()
-    launch_opencode()
     status_lbl.config(text="⚡ Modo Neuro-Simbólico ativo e OpenCode aberto!", fg="#3fb950")
 
 def set_cloud():
