@@ -2,7 +2,7 @@
 
 <p align="center"><img src="assets/hero_banner.png" alt="Hero Banner" width="100%"></p>
 
-<p align="center"><a href="https://github.com/releases/latest"><img src="https://img.shields.io/badge/Baixar_Cockpit-v2.2.0_(.EXE)-2ea44f?style=for-the-badge" alt="Baixar v2.2.0"></a>
+<p align="center"><a href="https://github.com/releases/latest"><img src="https://img.shields.io/badge/Baixar_Cockpit-v2.4.0_(.EXE)-2ea44f?style=for-the-badge" alt="Baixar v2.4.0"></a>
   <a href="https://ko-fi.com/darlanmartinsmorais"><img src="https://img.shields.io/badge/Support_My_Work-Ko--fi_%2F_Pix-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Apoiar Projeto"></a></p>
 
 ## 🔥 Destaques & Cockpit Visual
@@ -25,7 +25,7 @@
 
 ## 🛠 Instalação Rápida
 
-1. Baixe o **OpenCode-Hybrid-Cockpit.exe** em [Releases v2.2.0](https://github.com/releases/latest) ou rode `.\install.ps1` no PowerShell.
+1. Baixe o **OpenCode-Hybrid-Cockpit.exe** em [Releases v2.4.0](https://github.com/releases/latest) ou rode `.\install.ps1` no PowerShell.
 2. Conecte sua chave gratuita via `/connect` no OpenCode e use gatilhos de 1 palavra (`status`, `doctor`, `clean`, `offline`).
 
 

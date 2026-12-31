@@ -2,7 +2,7 @@
 
 <p align="center"><img src="assets/hero_banner.png" alt="Hero Banner" width="100%"></p>
 
-<p align="center"><a href="https://github.com/darlanmartine/opencode-hybrid-windows/releases/latest"><img src="https://img.shields.io/badge/Download_Cockpit-v2.2.0_(.EXE)-2ea44f?style=for-the-badge" alt="Download v2.2.0"></a>
+<p align="center"><a href="https://github.com/darlanmartine/opencode-hybrid-windows/releases/latest"><img src="https://img.shields.io/badge/Download_Cockpit-v2.4.0_(.EXE)-2ea44f?style=for-the-badge" alt="Download v2.4.0"></a>
   <a href="https://ko-fi.com/darlanmartinsmorais"><img src="https://img.shields.io/badge/Support_My_Work-Ko--fi_%2F_Pix-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support My Work"></a></p>
 
 ## 🔥 Highlights & Visual Cockpit
@@ -32,7 +32,7 @@ Run **Iniciar-Proxy-Universal.bat** (or python proxy_hibrido.py) to expose a loc
 
 ## 🛠 Quick Installation
 
-1. Download **OpenCode-Hybrid-Cockpit.exe** from [Releases v2.2.0](https://github.com/darlanmartine/opencode-hybrid-windows/releases/latest) or run `.\install.ps1` in PowerShell.
+1. Download **OpenCode-Hybrid-Cockpit.exe** from [Releases v2.4.0](https://github.com/darlanmartine/opencode-hybrid-windows/releases/latest) or run `.\install.ps1` in PowerShell.
 2. Connect your free key via `/connect` inside OpenCode and use 1-word triggers (`status`, `doctor`, `clean`, `offline`).
 
 
