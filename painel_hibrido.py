@@ -163,7 +163,7 @@ def ask_api_key():
 
 def launch_opencode():
     connect_opencode_auto()
-    subprocess.Popen(["cmd.exe", "/c", "start", "OpenCode Hybrid", "cmd.exe", "/k", "opencode"])
+    subprocess.Popen(["cmd.exe", "/c", "start", "OpenCode Hybrid", "/D", BASE_DIR, "cmd.exe", "/k", "opencode"])
     status_lbl.config(text="🚀 OpenCode conectado ao Proxy Híbrido e aberto!", fg="#58a6ff")
 
 key_btn = tk.Button(row_m, font=("Segoe UI", 8, "bold"), fg="#f0f6fc", bg="#21262d", relief="flat", cursor="hand2", padx=6, pady=4, command=ask_api_key)
@@ -175,6 +175,7 @@ open_btn.pack(side="right", expand=True, fill="x", padx=2)
 def set_hybrid():
     ensure_proxy()
     send_cfg({"mode": "HYBRID_NEURO_SYMBOLIC"})
+    launch_opencode()
     launch_opencode()
     status_lbl.config(text="⚡ Modo Neuro-Simbólico ativo e OpenCode aberto!", fg="#3fb950")
 
