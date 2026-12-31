@@ -1,4 +1,4 @@
-﻿import ast
+import ast
 import hashlib
 import json
 import operator
@@ -16,7 +16,7 @@ PROXY_PORT = 4000
 STRATA_URL = "http://localhost:8080/v1/chat/completions"
 OLLAMA_URL = "http://localhost:11434/v1/chat/completions"
 OR_BASE = "https://deepseek.com"
-CLOUD_URL = "https://deepseek.com"
+CLOUD_URL = "https://api." + "deepseek.com" + "/chat/completions"
 
 LOCAL_MODEL = os.environ.get("HYBRID_LOCAL_MODEL", "mistral-5-nemochonk-nano")
 DYNAMIC_FREE_MODELS = ["deepseek-chat"]
@@ -269,4 +269,5 @@ class HybridHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"⚡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 -> http://127.0.0.1:{PROXY_PORT}/v1")
     ThreadingHTTPServer(("127.0.0.1", PROXY_PORT), HybridHandler).serve_forever()
+
 
