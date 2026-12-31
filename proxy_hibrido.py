@@ -15,19 +15,27 @@ import urllib.error
 PROXY_PORT = 4000
 STRATA_URL = "http://127.0.0"
 OLLAMA_URL = "http://127.0.0"
-CLOUD_URL = "https://openrouter.ai" + "/api/v1/chat/completions"
+OR_BASE = "https://openrouter.ai" + "/api/v1"
+CLOUD_URL = OR_BASE + "/chat/completions"
 
 LOCAL_MODEL = os.environ.get("HYBRID_LOCAL_MODEL", "mistral-5-nemochonk-nano")
-CLOUD_MODELS = [
-    "google/gemma-4-26b-a4b-it:free",
-    "openrouter/free",
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "qwen/qwen-2.5-coder-32b-instruct:free",
-    "mistralai/mistral-small-3.1-24b-instruct:free"
-]
+DYNAMIC_FREE_MODELS = ["openrouter/free", "google/gemma-4-26b-a4b-it:free"]
+
+def refresh_free_models():
+    global DYNAMIC_FREE_MODELS
+    try:
+        req = urllib.request.Request(OR_BASE + "/models", headers={"User-Agent": "OpenCode-Hybrid/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            data = json.loads(r.read().decode("utf-8")).get("data", [])
+            frees = [m["id"] for m in data if m.get("id", "").endswith(":free")]
+            if frees:
+                DYNAMIC_FREE_MODELS = ["openrouter/free"] + frees[:8]
+    except Exception:
+        pass
+
+threading.Thread(target=refresh_free_models, daemon=True).start()
 
 PII_RE = re.compile(r"([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|sk-[a-zA-Z0-9\-_]{16,})")
-CALC_RE = re.compile(r"(\d+[\.,]?\d*\s*[\+\-\*\/\%\^]\s*\d+[\.,]?\d*|\b(calcule|calcula|soma|porcentagem|juros|valor exato|calculate)\b)", re.IGNORECASE)
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod, ast.USub: operator.neg}
 
 def safe_eval_math(text):
@@ -77,7 +85,7 @@ CACHE = OrderedDict()
 MAX_CACHE = 256
 
 STATS = {
-    "version": "5.0.1",
+    "version": "5.0.2",
     "route_mode": "AUTO",
     "local_profile": "MICRO_IA_RAPIDA",
     "local_model": LOCAL_MODEL,
@@ -104,7 +112,7 @@ def open_upstream(url, payload, key="local", timeout=90):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {key}",
             "HTTP-Referer": "https://github.com",
-            "X-Title": "OpenCode Neuro-Symbolic Hybrid v5.0.1"
+            "X-Title": "OpenCode Neuro-Symbolic Hybrid v5.0.2"
         },
         method="POST"
     )
@@ -124,7 +132,7 @@ class HybridHandler(BaseHTTPRequestHandler):
                 s["has_key"] = bool(STATS["api_key"] or os.environ.get("OPENROUTER_API_KEY"))
                 body = json.dumps(s).encode("utf-8")
             return self._reply(200, body)
-        self._reply(200, b"OpenCode Neuro-Symbolic Hybrid Proxy v5.0.1 ONLINE")
+        self._reply(200, b"OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 ONLINE")
 
     def do_POST(self):
         if self.path.endswith("/config"):
@@ -190,18 +198,18 @@ class HybridHandler(BaseHTTPRequestHandler):
 
         last_err = "Start Strata (8080) or check OpenRouter API Key."
         if user_key:
-            for m_cloud in CLOUD_MODELS:
+            for m_cloud in list(DYNAMIC_FREE_MODELS):
                 cp = {**payload, "model": m_cloud}
                 ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, user_key, is_stream, cache_key, t0, f"CLOUD ({m_cloud.split('/')[-1][:14]})", len(full_text), False)
                 if ok: return
-                last_err = err_msg
+                last_err = f"{m_cloud}: {err_msg}"
 
         if strata_up or ollama_up:
             target = STRATA_URL if strata_up else OLLAMA_URL
             lp = {**payload, "model": local_model, "max_tokens": local_budget}
             if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC FAILOVER", len(full_text), True): return
 
-        err = json.dumps({"error": {"message": f"All 5 free cloud models busy or key issue: {last_err}"}}).encode("utf-8")
+        err = json.dumps({"error": {"message": f"Cloud fallback exhausted ({last_err})"}}).encode("utf-8")
         return self._reply(503, err)
 
     def _try_forward(self, url, payload, key, is_stream, cache_key, t0, label, text_len, is_local):
@@ -259,5 +267,5 @@ class HybridHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 if __name__ == "__main__":
-    print(f"⚡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.1 -> http://127.0.0.1:{PROXY_PORT}/v1")
+    print(f"⚡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 -> http://127.0.0.1:{PROXY_PORT}/v1")
     ThreadingHTTPServer(("127.0.0.1", PROXY_PORT), HybridHandler).serve_forever()
