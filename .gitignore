@@ -1,8 +1,9 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
-.env
-auth.json
-*.bak
+dist/
+build/
+*.spec
+release/
 proxy.log
 proxy_err.log
-release/
+.last_undo.json
