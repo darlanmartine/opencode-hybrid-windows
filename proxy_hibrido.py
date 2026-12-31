@@ -199,7 +199,7 @@ class HybridHandler(BaseHTTPRequestHandler):
         last_err = "Start Strata (8080) or check OpenRouter API Key."
         if user_key:
             for m_cloud in list(DYNAMIC_FREE_MODELS):
-                cp = {**payload, "model": m_cloud}
+                cp = {k: v for k, v in payload.items() if k in ("messages", "temperature", "top_p", "stream", "stop", "tools", "tool_choice")}; cp["model"] = m_cloud; cp["max_tokens"] = min(int(payload.get("max_tokens", 4096)), 8192)
                 ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, user_key, is_stream, cache_key, t0, f"CLOUD ({m_cloud.split('/')[-1][:14]})", len(full_text), False)
                 if ok: return
                 last_err = f"{m_cloud}: {err_msg}"
