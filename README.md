@@ -2,11 +2,9 @@
 
 **Neuro-Symbolic Split Inference Engine for Windows** — Combines fast local models (`1B–4B` or compressed `125B` short-draft mode) for deterministic **Math/AST validation**, **PII privacy masking**, and **11 ms local LRU caching** with high-speed cloud APIs (`DeepSeek Direct` & `OpenRouter`), 1-click OpenCode setup, and System Tray control.
 
-![Hero Banner](assets/hero_banner.png)
-
-## 🎬 Live Split-Inference & Cache Demo (11 ms Peak)
-
 ![Cockpit Live Demo](assets/cockpit_demo.gif)
+
+![Hero Banner](assets/hero_banner.png)
 
 ## 🏆 Real-World Benchmark vs. Other Platforms (`v5.1.0`)
 
