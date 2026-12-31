@@ -74,7 +74,7 @@ def send_proxy_config(data):
     def _worker():
         try:
             req = urllib.request.Request(
-                "http://127.0.0",
+                "http://127.0.0.1:4000/stats",
                 data=json.dumps(data).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST"
@@ -265,7 +265,7 @@ def update_telemetry():
     t = TRANSLATIONS[current_lang]
     ram_val_lbl.config(text=t["ram_fmt"].format(used=used, avail=avail, pct=pct))
     try:
-        with urllib.request.urlopen("http://127.0.0", timeout=0.4) as r:
+        with urllib.request.urlopen("http://127.0.0.1:4000/stats", timeout=0.4) as r:
             st = json.loads(r.read().decode("utf-8"))
             mb_saved = st.get("bytes_filtered", 0) / (1024 * 1024)
             eco_val_lbl.config(
