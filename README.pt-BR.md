@@ -13,7 +13,9 @@
 ## 📐 Diagrama de Arquitetura
 
 ```mermaid
+`mermaid
 flowchart LR
+`
     User["Usuário"] --> OpenCode["OpenCode Agent<br/>(Contexto Enxuto: 602 tokens)"]
     OpenCode --> FastTasks["Tarefas Rápidas (1.4s)"] --> Cloud["Cloud Architect<br/>(Gemini / OpenRouter Free)"]
     OpenCode --> HeavyTasks["Tarefas Pesadas / Offline"] --> Worker["Hybrid Worker<br/>(delegar_local.py)"] --> Strata["Niko1221/Strata 125B<br/>(Porta 8080)"]
@@ -24,7 +26,7 @@ flowchart LR
 ---
 
 <p align="center">
-  <img src="assets/painel_demo.gif" alt="OpenCode + Strata Hybrid Cockpit Live Demo" width="100%"/>
+  <img src="assets/painel_preview.png" alt="OpenCode + Strata Hybrid Cockpit Live Demo" width="100%"/>
   <br/>
   <b>🔥 Demonstração ao Vivo: Liberando 19,5 GB de RAM (99% ➔ 18% em 2s) & Alternando para o Modo Nuvem (1,4s)</b>
 </p>
