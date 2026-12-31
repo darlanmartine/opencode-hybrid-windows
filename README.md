@@ -2,7 +2,7 @@
 
 **Neuro-Symbolic Split Inference Engine for Windows** — Combines fast local models (`1B–4B` or compressed `125B` short-draft mode) for deterministic **Math/AST validation**, **PII privacy masking**, and **11 ms local LRU caching** with high-speed cloud APIs (`DeepSeek Direct` & `OpenRouter`), 1-click OpenCode setup, and System Tray control.
 
-![Hero Banner](https://github.com)
+![Hero Banner](assets/hero_banner.png)
 
 ## 🏆 Real-World Benchmark vs. Other Platforms (`v5.1.0`)
 
@@ -15,11 +15,11 @@ Measured live on Windows 11 and reproducible by anyone running `python benchmark
 | **100% Local LLM (`30B–125B` Solo)** *(Ollama / LM Studio)* | `5,000 – 25,000+ ms` *(CPU/GPU bottleneck)* | **Probabilistic only** *(Smaller local models hallucinate more)* | $0 API cost, but requires **16 GB – 64 GB RAM/VRAM** | 100% offline, but freezes consumer laptops |
 | **Generic Gateways** *(LiteLLM / Raw Routers)* | `1,500 – 3,500 ms` *(No local semantic/LRU cache)* | **None** *(Pass-through proxy only)* | Full token billing without context pruning | Requires Docker/YAML/CLI; no local PII filter |
 
-![Performance Benchmark](https://github.com)
+![Performance Benchmark](assets/performance_benchmark.png)
 
 ## 🖥️ Visual Cockpit & Live Telemetry
 
-![Cockpit UI](https://github.com)
+![Cockpit UI](assets/painel_preview.png)
 
 ### Key Engineering Differentiators
 - **Split Inference ("Draft & Pass"):** Switch with 1 click between **Fast Micro-AI (`1B–4B`)** and **Compressed `125B` (`120-token` short-draft cap)** so large local models never freeze your PC.
@@ -28,7 +28,7 @@ Measured live on Windows 11 and reproducible by anyone running `python benchmark
 - **Reproducible Benchmark Included:** Run `python benchmark.py` anytime to verify latency and `/stats` telemetry on your own hardware.
 
 ## 🚀 Quick Start (Windows)
-1. Download **`OpenCode-Hybrid-Cockpit.exe`** from [Releases](https://github.com) or clone this repository and run `python painel_hibrido.py`.
+1. Download **`OpenCode-Hybrid-Cockpit.exe`** from [Releases](../../releases) or clone this repository and run `python painel_hibrido.py`.
 2. Click **`🔑 Chave API Rede`** to save your DeepSeek or OpenRouter key, then click **`⚡ Modo Neuro-Simbólico`** to launch OpenCode pre-configured at `http://localhost:4000/v1`.
 
 ## ☕ Support & Contact
@@ -38,3 +38,4 @@ Measured live on Windows 11 and reproducible by anyone running `python benchmark
 
 ## 📜 License
 **MIT License** — Free for personal and commercial use.
+
