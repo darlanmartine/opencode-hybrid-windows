@@ -173,6 +173,8 @@ The installer detects your Windows UI language preference and creates shortcuts 
 
 ## 💻 Runs on Any Windows PC (3 Hardware Profiles)
 
+<p align="center"><img src="assets/hardware_tiers.png" alt="3 Hardware Profiles Matrix" width="100%"></p>
+
 Because initial prompt overhead is trimmed by **-96% (602 tokens)**, you don't need an expensive workstation to use this kit:
 
 | Hardware Tier | Specs | Recommended Setup | Memory Footprint |
