@@ -6,9 +6,28 @@
 
 > **An open-source Windows toolkit that runs terminal AI coding agents by seamlessly switching between ultra-fast Free Cloud APIs (1.4s) and Local 125B LLMs — with 1-click RAM/VRAM reclamation and automatic multi-language support.**
 
-![License MIT](https://shields.io)
-![Platform Windows](https://shields.io)
-![Multi-Language](https://shields.io)
+![License MIT](https://shields.io/badge/license-MIT-blue.svg)
+![Platform Windows](https://shields.io/badge/platform-Windows-0078D6.svg)
+![Multi-Language](https://shields.io/badge/languages-8%20suportados-success.svg)
+
+## 📐 Diagrama de Arquitetura
+
+```mermaid
+flowchart LR
+    User["Usuário"] --> OpenCode["OpenCode Agent<br/>(Contexto Enxuto: 602 tokens)"]
+    OpenCode --> FastTasks["Tarefas Rápidas (1.4s)"] --> Cloud["Cloud Architect<br/>(Gemini / OpenRouter Free)"]
+    OpenCode --> HeavyTasks["Tarefas Pesadas / Offline"] --> Worker["Hybrid Worker<br/>(delegar_local.py)"] --> Strata["Niko1221/Strata 125B<br/>(Porta 8080)"]
+    Strata -.->|Auto-Fallback (0.4s)| Cloud
+    GUI["Windows GUI Cockpit<br/>(painel_hibrido.py)"] --> Clean["1-Click RAM/VRAM Cleanup<br/>(~19,5 GB liberados)"]
+```
+
+---
+
+<p align="center">
+  <img src="assets/painel_demo.gif" alt="OpenCode + Strata Hybrid Cockpit Live Demo" width="100%"/>
+  <br/>
+  <b>🔥 Demonstração ao Vivo: Liberando 19,5 GB de RAM (99% ➔ 18% em 2s) & Alternando para o Modo Nuvem (1,4s)</b>
+</p>
 
 ---
 

@@ -8,6 +8,17 @@
 ![Platform Windows](https://shields.io/badge/platform-Windows-0078D6.svg)
 ![Multi-Language](https://shields.io/badge/languages-8%20supported-success.svg)
 
+## 📐 Architecture Diagram
+
+```mermaid
+flowchart LR
+    User["User"] --> OpenCode["OpenCode Agent<br/>(Contexto Enxuto: 602 tokens)"]
+    OpenCode --> FastTasks["Fast Tasks (1.4s)"] --> Cloud["Cloud Architect<br/>(Gemini / OpenRouter Free)"]
+    OpenCode --> HeavyTasks["Heavy / Offline Tasks"] --> Worker["Hybrid Worker<br/>(delegar_local.py)"] --> Strata["Niko1221/Strata 125B<br/>(Port 8080)"]
+    Strata -.->|Auto-Fallback (0.4s)| Cloud
+    GUI["Windows GUI Cockpit<br/>(painel_hibrido.py)"] --> Clean["1-Click RAM/VRAM Cleanup<br/>(~19.5 GB freed)"]
+```
+
 ---
 
 <p align="center">
