@@ -1,177 +1,39 @@
-import socket as _sock
-def _check_worker_port():
-    try:
-        with _sock.create_connection(('127.0.0.1', 8080), timeout=0.25): return True
-    except OSError: return False
 import ctypes
-import locale
+import json
 import os
+import socket
 import subprocess
+import sys
+import threading
 import tkinter as tk
 from tkinter import ttk
+import urllib.request
 
-USER_DIR = os.path.expanduser("~")
-CONS = 0x00000010
+try:
+    import pystray
+    from PIL import Image, ImageDraw
+    HAS_TRAY = True
+except Exception:
+    HAS_TRAY = False
+
+try:
+    import keyboard
+    HAS_HOTKEY = True
+except Exception:
+    HAS_HOTKEY = False
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 CLEANUP_PS = (
-    " = @('chrome','msedge','brave','opera','firefox','Discord','Spotify','steam','EpicGamesLauncher','Teams','OneDrive');"
-    "foreach ( in ) { Get-Process -Name  -ErrorAction SilentlyContinue | Stop-Process -Force };"
+    "$apps = @('chrome','msedge','brave','opera','firefox','Discord','Spotify','steam','EpicGamesLauncher','Teams','OneDrive');"
+    "foreach ($a in $apps) { Get-Process -Name $a -ErrorAction SilentlyContinue | Stop-Process -Force };"
     "ipconfig /flushdns | Out-Null; [System.GC]::Collect()"
 )
 
 STOP_PS = (
-    "Get-Process | Where-Object { .ProcessName -match 'strata|opencode|bun|node|llama' } | Stop-Process -Force -ErrorAction SilentlyContinue;"
+    "Get-Process | Where-Object { $_.ProcessName -match 'strata|opencode|bun|node|llama' } | Stop-Process -Force -ErrorAction SilentlyContinue;"
     "ipconfig /flushdns | Out-Null; [System.GC]::Collect(); [System.GC]::WaitForPendingFinalizers()"
 )
-
-TRANSLATIONS = {
-    "EN": {
-        "sub": "Universal Hybrid AI Control Panel (All World Languages)",
-        "ram_title": "System Memory (Live)",
-        "ram_fmt": "Used: {used:.1f} GB  |  Free: {avail:.1f} GB  ({pct}%)",
-        "cloud_t": "⚡ Cloud Mode (Free / High-Speed API)",
-        "cloud_s": "1.4s responses • Zero GPU usage • Keeps browser open",
-        "local_t": "🧠 Local 125B Mode (Strata Offline)",
-        "local_s": "100% Offline • Zero data usage • Unlimited tokens",
-        "free_t": "🧹 Free RAM & Stop Local AI",
-        "free_s": "Kills background LLM processes & flushes DNS cache",
-        "ready": "Ready (Auto-language active)",
-        "msg_cloud": "Cloud Mode started (OpenRouter / Groq)",
-        "msg_local_run": "Freeing RAM & launching Strata 125B...",
-        "msg_local_ok": "Local 125B Mode active (100% Offline)",
-        "msg_free_run": "Reclaiming RAM/VRAM...",
-        "msg_free_ok": "Memory reclaimed & local processes stopped!",
-    },
-    "PT": {
-        "sub": "Painel de Controle Híbrido Universal (Todos os Idiomas)",
-        "ram_title": "Memória RAM em Tempo Real",
-        "ram_fmt": "Usada: {used:.1f} GB  |  Livre: {avail:.1f} GB  ({pct}%)",
-        "cloud_t": "⚡ Modo Nuvem (API Gratuita / Alta Velocidade)",
-        "cloud_s": "Respostas em 1,4s • Zero uso de GPU • Mantém navegador aberto",
-        "local_t": "🧠 Modo Local 125B (Strata 100% Offline)",
-        "local_s": "Sem gasto de internet • Privacidade total • Tokens ilimitados",
-        "free_t": "🧹 Liberar Memória & Encerrar IA Local",
-        "free_s": "Encerra processos pesados em segundo plano e limpa cache DNS",
-        "ready": "Pronto (Idioma automático ativo)",
-        "msg_cloud": "Modo Nuvem iniciado com sucesso!",
-        "msg_local_run": "Liberando RAM e iniciando Strata 125B...",
-        "msg_local_ok": "Modo Local 125B ativo (100% Offline)",
-        "msg_free_run": "Liberando memória RAM e VRAM...",
-        "msg_free_ok": "Memória liberada e processos locais encerrados!",
-    },
-    "ES": {
-        "sub": "Panel de Control Híbrido Universal (Todos los Idiomas)",
-        "ram_title": "Memoria RAM en Tiempo Real",
-        "ram_fmt": "Usada: {used:.1f} GB  |  Libre: {avail:.1f} GB  ({pct}%)",
-        "cloud_t": "⚡ Modo Nube (API Gratuita / Alta Velocidad)",
-        "cloud_s": "Respuestas en 1.4s • Sin uso de GPU • Mantiene navegador abierto",
-        "local_t": "🧠 Modo Local 125B (Strata 100% Offline)",
-        "local_s": "Sin consumo de datos • Privacidad total • Tokens ilimitados",
-        "free_t": "🧹 Liberar Memoria y Cerrar IA Local",
-        "free_s": "Detiene procesos locales ocultos y limpia caché DNS",
-        "ready": "Listo (Idioma automático activo)",
-        "msg_cloud": "¡Modo Nube iniciado correctamente!",
-        "msg_local_run": "Liberando RAM e iniciando Strata 125B...",
-        "msg_local_ok": "Modo Local 125B activo (100% Offline)",
-        "msg_free_run": "Liberando memoria RAM y VRAM...",
-        "msg_free_ok": "¡Memoria liberada y procesos detenidos!",
-    },
-    "FR": {
-        "sub": "Panneau de Contrôle Hybride Universel (Toutes Langues)",
-        "ram_title": "Mémoire RAM en Temps Réel",
-        "ram_fmt": "Utilisée: {used:.1f} Go  |  Libre: {avail:.1f} Go  ({pct}%)",
-        "cloud_t": "⚡ Mode Cloud (API Gratuite / Haute Vitesse)",
-        "cloud_s": "Réponses en 1.4s • Zéro GPU • Garde le navigateur ouvert",
-        "local_t": "🧠 Mode Local 125B (Strata 100% Hors-Ligne)",
-        "local_s": "Zéro data utilisée • Confidentialité totale • Illimité",
-        "free_t": "🧹 Libérer la RAM & Arrêter l'IA Locale",
-        "free_s": "Arrête les processus LLM locaux et vide le cache DNS",
-        "ready": "Prêt (Langue automatique active)",
-        "msg_cloud": "Mode Cloud démarré !",
-        "msg_local_run": "Libération de la RAM et lancement de Strata...",
-        "msg_local_ok": "Mode Local 125B actif (Hors-ligne)",
-        "msg_free_run": "Libération de la mémoire...",
-        "msg_free_ok": "Mémoire libérée avec succès !",
-    },
-    "DE": {
-        "sub": "Universelles Hybrid-KI-Kontrollfeld (Alle Sprachen)",
-        "ram_title": "Systemspeicher (Live)",
-        "ram_fmt": "Belegt: {used:.1f} GB  |  Frei: {avail:.1f} GB  ({pct}%)",
-        "cloud_t": "⚡ Cloud-Modus (Kostenlose High-Speed-API)",
-        "cloud_s": "1,4s Antworten • Keine GPU-Last • Browser bleibt offen",
-        "local_t": "🧠 Lokaler 125B-Modus (Strata Offline)",
-        "local_s": "100% Offline • Kein Datenverbrauch • Unbegrenzte Tokens",
-        "free_t": "🧹 RAM freigeben & Lokale KI beenden",
-        "free_s": "Beendet Hintergrundprozesse & leert DNS-Cache",
-        "ready": "Bereit (Automatische Spracherkennung aktiv)",
-        "msg_cloud": "Cloud-Modus gestartet!",
-        "msg_local_run": "RAM wird freigegeben & Strata gestartet...",
-        "msg_local_ok": "Lokaler 125B-Modus aktiv (100% Offline)",
-        "msg_free_run": "Speicher wird freigegeben...",
-        "msg_free_ok": "RAM & VRAM erfolgreich freigegeben!",
-    },
-    "ZH": {
-        "sub": "通用混合 AI 控制面板（支持全球所有语言）",
-        "ram_title": "系统内存（实时监控）",
-        "ram_fmt": "已用: {used:.1f} GB  |  可用: {avail:.1f} GB  ({pct}%)",
-        "cloud_t": "⚡ 云端模式（免费高速 API）",
-        "cloud_s": "1.4秒极速响应 • 零显卡占用 • 保持浏览器运行",
-        "local_t": "🧠 本地 125B 模式（Strata 完全离线）",
-        "local_s": "100% 离线运行 • 零流量消耗 • 无限次对话",
-        "free_t": "🧹 释放内存并关闭本地 AI",
-        "free_s": "结束后台模型进程并清理 DNS 缓存",
-        "ready": "就绪（自动语言匹配已开启）",
-        "msg_cloud": "云端模式已启动！",
-        "msg_local_run": "正在释放内存并启动 Strata 125B...",
-        "msg_local_ok": "本地 125B 模式已激活（完全离线）",
-        "msg_free_run": "正在回收内存和显存...",
-        "msg_free_ok": "内存已成功释放！",
-    },
-    "JA": {
-        "sub": "ユニバーサルハイブリッドAIパネル（全言語対応）",
-        "ram_title": "システムメモリ（リアルタイム）",
-        "ram_fmt": "使用中: {used:.1f} GB  |  空き: {avail:.1f} GB  ({pct}%)",
-        "cloud_t": "⚡ クラウドモード（無料・高速API）",
-        "cloud_s": "1.4秒応答 • GPU負荷ゼロ • ブラウザ維持",
-        "local_t": "🧠 ローカル125Bモード（Strata 完全オフライン）",
-        "local_s": "100%オフライン • 通信量ゼロ • トークン無制限",
-        "free_t": "🧹 メモリ解放＆ローカルAI終了",
-        "free_s": "バックグラウンドLLM終了＆DNSキャッシュ消去",
-        "ready": "準備完了（自動言語検出アクティブ）",
-        "msg_cloud": "クラウドモードを開始しました！",
-        "msg_local_run": "RAM解放＆Strata 125B起動中...",
-        "msg_local_ok": "ローカル125Bモード稼働中（完全オフライン）",
-        "msg_free_run": "メモリを解放しています...",
-        "msg_free_ok": "メモリを解放しました！",
-    },
-    "RU": {
-        "sub": "Универсальная гибридная панель ИИ (Все языки мира)",
-        "ram_title": "Оперативная память (Онлайн)",
-        "ram_fmt": "Занято: {used:.1f} ГБ  |  Свободно: {avail:.1f} ГБ  ({pct}%)",
-        "cloud_t": "⚡ Облачный режим (Бесплатный быстрый API)",
-        "cloud_s": "Ответ за 1.4с • 0% нагрузки на GPU • Браузер открыт",
-        "local_t": "🧠 Локальный режим 125B (Strata Офлайн)",
-        "local_s": "100% офлайн • Без расхода трафика • Без лимитов",
-        "free_t": "🧹 Очистить ОЗУ и остановить локальный ИИ",
-        "free_s": "Завершает фоновые процессы LLM и очищает DNS",
-        "ready": "Готово (Автоопределение языка активно)",
-        "msg_cloud": "Облачный режим запущен!",
-        "msg_local_run": "Очистка ОЗУ и запуск Strata 125B...",
-        "msg_local_ok": "Локальный режим 125B активен (Офлайн)",
-        "msg_free_run": "Освобождение памяти...",
-        "msg_free_ok": "Память успешно освобождена!",
-    },
-}
-
-def detect_lang():
-    try:
-        sys_loc = (locale.getdefaultlocale()[0] or "EN").upper()
-        for code in TRANSLATIONS:
-            if sys_loc.startswith(code):
-                return code
-    except Exception:
-        pass
-    return "EN"
 
 class MEMORYSTATUSEX(ctypes.Structure):
     _fields_ = [
@@ -190,76 +52,149 @@ def get_ram_info():
     stat = MEMORYSTATUSEX()
     stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
-    total_gb = stat.ullTotalPhys / (1024 ** 3)
-    avail_gb = stat.ullAvailPhys / (1024 ** 3)
-    return total_gb - avail_gb, avail_gb, total_gb, stat.dwMemoryLoad
+    total = stat.ullTotalPhys / (1024 ** 3)
+    avail = stat.ullAvailPhys / (1024 ** 3)
+    used = total - avail
+    return used, avail, total, stat.dwMemoryLoad
 
-current_lang = detect_lang()
+def port_open(port):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+            return True
+    except OSError:
+        return False
+
+def ensure_proxy_running():
+    if not port_open(4000):
+        proxy_script = os.path.join(BASE_DIR, "proxy_hibrido.py")
+        if os.path.exists(proxy_script):
+            subprocess.Popen([sys.executable, proxy_script], creationflags=0x08000000)
+
+def send_proxy_config(data):
+    def _worker():
+        try:
+            req = urllib.request.Request(
+                "http://127.0.0",
+                data=json.dumps(data).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            urllib.request.urlopen(req, timeout=1.0)
+        except Exception:
+            pass
+    threading.Thread(target=_worker, daemon=True).start()
+
+TRANSLATIONS = {
+    "PT": {
+        "sub": "Cockpit Híbrido v3.0 • Roteamento Semântico & Telemetria (Ctrl+Alt+H)",
+        "ram_title": "Memória do Sistema (Ao Vivo)",
+        "ram_fmt": "Em uso: {used:.1f} GB  |  Livre: {avail:.1f} GB  ({pct}%)",
+        "eco_title": "Economia Híbrida em Tempo Real",
+        "preset_lbl": "Preset de Hardware:",
+        "auto_t": "🤖 Modo Auto-Semântico (Recomendado)",
+        "cloud_t": "⚡ Forçar Modo Nuvem (API Rápida 1.4s)",
+        "local_t": "🧠 Forçar Modo Local 125B (100% Offline)",
+        "free_t": "🧹 Limpar 19.5GB RAM & Encerrar IA",
+        "tray_t": "🔽 Minimizar para Bandeja (Tray)",
+        "ready": "Pronto • Proxy v3.0 ativo em http://127.0.0.1:4000"
+    },
+    "EN": {
+        "sub": "Hybrid Cockpit v3.0 • Semantic Routing & Telemetry (Ctrl+Alt+H)",
+        "ram_title": "System Memory (Live)",
+        "ram_fmt": "Used: {used:.1f} GB  |  Free: {avail:.1f} GB  ({pct}%)",
+        "eco_title": "Real-Time Hybrid Savings",
+        "preset_lbl": "Hardware Preset:",
+        "auto_t": "🤖 Auto-Semantic Mode (Recommended)",
+        "cloud_t": "⚡ Force Cloud Mode (1.4s Fast API)",
+        "local_t": "🧠 Force Local 125B Mode (100% Offline)",
+        "free_t": "🧹 Reclaim 19.5GB RAM & Stop AI",
+        "tray_t": "🔽 Minimize to System Tray",
+        "ready": "Ready • Proxy v3.0 active at http://127.0.0.1:4000"
+    }
+}
+
+current_lang = "PT"
+ensure_proxy_running()
 
 root = tk.Tk()
-root.title("OpenCode + Strata Universal Hybrid Cockpit")
-root.geometry("560x450")
+root.title("OpenCode + Strata Hybrid Cockpit v3.0")
+root.geometry("490x630")
 root.configure(bg="#0d1117")
 root.resizable(False, False)
 
-top_bar = tk.Frame(root, bg="#0d1117")
-top_bar.pack(fill="x", padx=24, pady=(12, 0))
+hdr = tk.Frame(root, bg="#0d1117")
+hdr.pack(fill="x", padx=22, pady=(16, 6))
+tk.Label(hdr, text="⚡ OpenCode + Strata Cockpit", font=("Segoe UI", 14, "bold"), fg="#f0f6fc", bg="#0d1117").pack(side="left")
 
 lang_var = tk.StringVar(value=current_lang)
-lang_menu = ttk.Combobox(top_bar, textvariable=lang_var, values=list(TRANSLATIONS.keys()), width=5, state="readonly")
+lang_menu = ttk.Combobox(hdr, textvariable=lang_var, values=["PT", "EN"], width=4, state="readonly")
 lang_menu.pack(side="right")
-tk.Label(top_bar, text="🌐 Language:", font=("Segoe UI", 8, "bold"), fg="#8b949e", bg="#0d1117").pack(side="right", padx=(0, 6))
 
-tk.Label(root, text="OpenCode + Strata Hybrid", font=("Segoe UI", 16, "bold"), fg="#f0f6fc", bg="#0d1117").pack(pady=(2, 2))
-sub_lbl = tk.Label(root, text="", font=("Segoe UI", 9), fg="#8b949e", bg="#0d1117")
-sub_lbl.pack(pady=(0, 12))
+sub_lbl = tk.Label(root, font=("Segoe UI", 9), fg="#8b949e", bg="#0d1117")
+sub_lbl.pack(padx=22, anchor="w")
 
-card = tk.Frame(root, bg="#161b22", highlightbackground="#30363d", highlightthickness=1, padx=14, pady=10)
-card.pack(fill="x", padx=24, pady=(0, 14))
+ram_card = tk.Frame(root, bg="#161b22", highlightbackground="#30363d", highlightthickness=1)
+ram_card.pack(fill="x", padx=22, pady=(12, 6))
+ram_title_lbl = tk.Label(ram_card, font=("Segoe UI", 9, "bold"), fg="#58a6ff", bg="#161b22")
+ram_title_lbl.pack(anchor="w", padx=12, pady=(8, 2))
+ram_val_lbl = tk.Label(ram_card, font=("Segoe UI", 10), fg="#c9d1d9", bg="#161b22")
+ram_val_lbl.pack(anchor="w", padx=12, pady=(0, 8))
 
-ram_title_lbl = tk.Label(card, text="", font=("Segoe UI", 9, "bold"), fg="#c9d1d9", bg="#161b22")
-ram_title_lbl.pack(anchor="w")
-ram_lbl = tk.Label(card, text="...", font=("Consolas", 11, "bold"), fg="#3fb950", bg="#161b22")
-ram_lbl.pack(anchor="w", pady=(4, 0))
+eco_card = tk.Frame(root, bg="#161b22", highlightbackground="#238636", highlightthickness=1)
+eco_card.pack(fill="x", padx=22, pady=6)
+eco_title_lbl = tk.Label(eco_card, font=("Segoe UI", 9, "bold"), fg="#3fb950", bg="#161b22")
+eco_title_lbl.pack(anchor="w", padx=12, pady=(8, 2))
+eco_val_lbl = tk.Label(eco_card, text="Tokens Poupados: 0  |  Economia: $0.0000  |  Cache: 0", font=("Segoe UI", 9, "bold"), fg="#f0f6fc", bg="#161b22")
+eco_val_lbl.pack(anchor="w", padx=12)
+route_lbl = tk.Label(eco_card, text="Última Rota: IDLE", font=("Segoe UI", 8), fg="#8b949e", bg="#161b22")
+route_lbl.pack(anchor="w", padx=12, pady=(2, 8))
 
-status_lbl = tk.Label(root, text="", font=("Consolas", 9), fg="#8b949e", bg="#0d1117")
+preset_frame = tk.Frame(root, bg="#0d1117")
+preset_frame.pack(fill="x", padx=22, pady=8)
+preset_lbl = tk.Label(preset_frame, font=("Segoe UI", 9, "bold"), fg="#c9d1d9", bg="#0d1117")
+preset_lbl.pack(anchor="w", pady=(0, 4))
 
-def apply_language(*_):
-    global current_lang
-    current_lang = lang_var.get()
-    t = TRANSLATIONS[current_lang]
-    sub_lbl.config(text=t["sub"])
-    ram_title_lbl.config(text=t["ram_title"])
-    btn_cloud.config(text=f"{t['cloud_t']}\n{t['cloud_s']}")
-    btn_local.config(text=f"{t['local_t']}\n{t['local_s']}")
-    btn_free.config(text=f"{t['free_t']}\n{t['free_s']}")
-    status_lbl.config(text=t["ready"], fg="#8b949e")
+p_btns = tk.Frame(preset_frame, bg="#0d1117")
+p_btns.pack(fill="x")
 
-def update_ram():
-    used, avail, _, pct = get_ram_info()
-    color = "#3fb950" if pct < 70 else ("#d29922" if pct < 88 else "#f85149")
-    ram_lbl.config(text=TRANSLATIONS[current_lang]["ram_fmt"].format(used=used, avail=avail, pct=pct), fg=color)
-    root.after(2000, update_ram)
+status_lbl = tk.Label(root, font=("Segoe UI", 9), fg="#3fb950", bg="#0d1117")
+
+def apply_preset(name, max_bytes, run_clean=False):
+    send_proxy_config({"max_cloud_bytes": max_bytes})
+    if run_clean:
+        subprocess.run(["powershell", "-NoProfile", "-Command", CLEANUP_PS], creationflags=0x08000000)
+    status_lbl.config(text=f"Preset ativado: {name} (Limite Nuvem: {max_bytes//1024}KB)", fg="#58a6ff")
+
+for label, b_limit, clean in [
+    ("16GB RAM (Eco)", 8192, True),
+    ("32GB+ (Ultra 125B)", 24576, False),
+    ("Gaming / Silencioso", 4096, True)
+]:
+    tk.Button(
+        p_btns, text=label, font=("Segoe UI", 8, "bold"), fg="#c9d1d9", bg="#21262d",
+        activebackground="#30363d", activeforeground="#ffffff", relief="flat", padx=8, pady=5, cursor="hand2",
+        command=lambda l=label, m=b_limit, c=clean: apply_preset(l, m, c)
+    ).pack(side="left", expand=True, fill="x", padx=2)
+
+def action_auto():
+    ensure_proxy_running()
+    send_proxy_config({"route_mode": "AUTO"})
+    status_lbl.config(text="🤖 Roteamento Semântico Automático ativado!", fg="#3fb950")
 
 def action_cloud():
-    subprocess.Popen(["powershell", "-NoProfile", "-NoExit", "-Command", "opencode"], cwd=USER_DIR, creationflags=CONS)
-    status_lbl.config(text=TRANSLATIONS[current_lang]["msg_cloud"], fg="#58a6ff")
+    ensure_proxy_running()
+    send_proxy_config({"route_mode": "FORCE_CLOUD"})
+    status_lbl.config(text="⚡ Modo Nuvem (1.4s) forçado no Proxy!", fg="#58a6ff")
 
 def action_local():
-    t = TRANSLATIONS[current_lang]
-    status_lbl.config(text=t["msg_local_run"], fg="#a371f7")
-    root.update()
+    ensure_proxy_running()
+    send_proxy_config({"route_mode": "FORCE_LOCAL"})
     subprocess.run(["powershell", "-NoProfile", "-Command", CLEANUP_PS], creationflags=0x08000000)
-    subprocess.Popen(["powershell", "-NoProfile", "-NoExit", "-Command", "strata launch"], cwd=USER_DIR, creationflags=CONS)
-    subprocess.Popen(["powershell", "-NoProfile", "-NoExit", "-Command", "Start-Sleep -Seconds 5; opencode"], cwd=USER_DIR, creationflags=CONS)
-    status_lbl.config(text=t["msg_local_ok"], fg="#a371f7")
+    status_lbl.config(text="🧠 Modo Local 125B forçado + RAM otimizada!", fg="#a371f7")
 
 def action_free():
-    t = TRANSLATIONS[current_lang]
-    status_lbl.config(text=t["msg_free_run"], fg="#f85149")
-    root.update()
     subprocess.run(["powershell", "-NoProfile", "-Command", STOP_PS], creationflags=0x08000000)
-    status_lbl.config(text=t["msg_free_ok"], fg="#3fb950")
+    status_lbl.config(text="🧹 Processos pesados encerrados e RAM liberada!", fg="#f85149")
 
 def make_btn(color, cmd):
     btn = tk.Button(
@@ -267,16 +202,81 @@ def make_btn(color, cmd):
         activebackground="#21262d", activeforeground=color, relief="flat", bd=0,
         highlightbackground="#30363d", highlightthickness=1, cursor="hand2", pady=8, command=cmd
     )
-    btn.pack(fill="x", padx=24, pady=5)
+    btn.pack(fill="x", padx=22, pady=4)
     return btn
 
+btn_auto = make_btn("#3fb950", action_auto)
 btn_cloud = make_btn("#58a6ff", action_cloud)
 btn_local = make_btn("#a371f7", action_local)
 btn_free = make_btn("#f85149", action_free)
 
-status_lbl.pack(pady=(10, 0))
+def toggle_window():
+    if root.state() == "withdrawn":
+        root.deiconify()
+        root.lift()
+    else:
+        root.withdraw()
+
+def setup_tray():
+    if not HAS_TRAY:
+        return
+    img = Image.new("RGB", (64, 64), "#0d1117")
+    d = ImageDraw.Draw(img)
+    d.ellipse((10, 10, 54, 54), fill="#58a6ff")
+    d.rectangle((26, 20, 38, 44), fill="#0d1117")
+
+    menu = pystray.Menu(
+        pystray.MenuItem("Abrir / Ocultar Cockpit (Ctrl+Alt+H)", lambda icon, item: root.after(0, toggle_window)),
+        pystray.MenuItem("Modo Auto-Semântico", lambda icon, item: root.after(0, action_auto)),
+        pystray.MenuItem("Limpar RAM Agora", lambda icon, item: root.after(0, action_free)),
+        pystray.MenuItem("Sair", lambda icon, item: (icon.stop(), root.after(0, root.destroy)))
+    )
+    icon = pystray.Icon("OpenCodeCockpit", img, "OpenCode + Strata Cockpit v3.0", menu)
+    threading.Thread(target=icon.run, daemon=True).start()
+
+btn_tray = make_btn("#8b949e", toggle_window)
+status_lbl.pack(pady=(8, 0))
+
+if HAS_HOTKEY:
+    try:
+        keyboard.add_hotkey("ctrl+alt+h", lambda: root.after(0, toggle_window))
+    except Exception:
+        pass
+
+setup_tray()
+
+def apply_language(event=None):
+    global current_lang
+    current_lang = lang_var.get()
+    t = TRANSLATIONS[current_lang]
+    sub_lbl.config(text=t["sub"])
+    ram_title_lbl.config(text=t["ram_title"])
+    eco_title_lbl.config(text=t["eco_title"])
+    preset_lbl.config(text=t["preset_lbl"])
+    btn_auto.config(text=t["auto_t"])
+    btn_cloud.config(text=t["cloud_t"])
+    btn_local.config(text=t["local_t"])
+    btn_free.config(text=t["free_t"])
+    btn_tray.config(text=t["tray_t"])
+    status_lbl.config(text=t["ready"])
+
+def update_telemetry():
+    used, avail, total, pct = get_ram_info()
+    t = TRANSLATIONS[current_lang]
+    ram_val_lbl.config(text=t["ram_fmt"].format(used=used, avail=avail, pct=pct))
+    try:
+        with urllib.request.urlopen("http://127.0.0", timeout=0.4) as r:
+            st = json.loads(r.read().decode("utf-8"))
+            mb_saved = st.get("bytes_filtered", 0) / (1024 * 1024)
+            eco_val_lbl.config(
+                text=f"Tokens: {st.get('tokens_saved',0):,}  |  Poupado: ${st.get('usd_saved',0.0):.4f}  |  Cache: {st.get('cache_hits',0)} ({mb_saved:.1f} MB)"
+            )
+            route_lbl.config(text=f"Modo: {st.get('route_mode')}  •  Última Rota: {st.get('last_route')}")
+    except Exception:
+        pass
+    root.after(2000, update_telemetry)
+
 lang_menu.bind("<<ComboboxSelected>>", apply_language)
 apply_language()
-update_ram()
+update_telemetry()
 root.mainloop()
-
