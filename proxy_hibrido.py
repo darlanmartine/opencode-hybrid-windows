@@ -236,7 +236,7 @@ class HybridHandler(BaseHTTPRequestHandler):
                 ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, user_key, is_stream, cache_key, t0, f"CLOUD ({m_cloud.split('/')[-1][:14]})", len(full_text), False)
                 if ok: return
                 if "400" in err_msg:
-                    flat = [{"role": "system", "content": "You are an expert coding assistant."}] + [{"role": ("user" if m.get("role") in ("tool", "system", "developer") else m.get("role", "user")), "content": str(m.get("content", ""))[:4000]} for m in cp["messages"][-10:] if m.get("content")]
+                    last_u = next((str(m.get("content", "")) for m in reversed(cp["messages"]) if m.get("role") == "user" and m.get("content")), "Continue"); flat = [{"role": "system", "content": "You are an expert coding assistant."}] + [{"role": ("user" if m.get("role") in ("tool", "system", "developer") else m.get("role", "user")), "content": str(m.get("content", ""))[:3000]} for m in cp["messages"][-6:] if m.get("content")] + [{"role": "user", "content": f"USER TASK: {last_u}"}]
                     ok2, err_msg = self._try_forward_detail(CLOUD_URL, {**cp, "messages": flat}, user_key, is_stream, cache_key, t0, "DEEPSEEK RECOVERED", len(full_text), False)
                     if ok2: return
                 last_err = f"{m_cloud}: {err_msg}"
