@@ -15,12 +15,25 @@ import urllib.error
 PROXY_PORT = 4000
 STRATA_URL = "http://localhost:8080/v1/chat/completions"
 OLLAMA_URL = "http://localhost:11434/v1/chat/completions"
-DEEPSEEK_URL = "https://deepseek.com" + "/chat/completions"
-OR_BASE = "https://openrouter.ai" + "/api/v1"
-CLOUD_URL = OR_BASE + "/chat/completions"
+OR_BASE = "https://deepseek.com"
+CLOUD_URL = "https://deepseek.com"
 
 LOCAL_MODEL = os.environ.get("HYBRID_LOCAL_MODEL", "mistral-5-nemochonk-nano")
-DYNAMIC_FREE_MODELS = ["openrouter/free", "google/gemma-4-26b-a4b-it:free"]
+DYNAMIC_FREE_MODELS = ["deepseek-chat"]
+
+def refresh_free_models():
+    global DYNAMIC_FREE_MODELS
+    try:
+        req = urllib.request.Request(OR_BASE + "/models", headers={"User-Agent": "OpenCode-Hybrid/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            data = json.loads(r.read().decode("utf-8")).get("data", [])
+            frees = [m["id"] for m in data if m.get("id", "").endswith(":free")]
+            if frees:
+                DYNAMIC_FREE_MODELS = ["openrouter/free"] + frees[:8]
+    except Exception:
+        pass
+
+threading.Thread(target=refresh_free_models, daemon=True).start()
 
 PII_RE = re.compile(r"([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|sk-[a-zA-Z0-9\-_]{16,})")
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod, ast.USub: operator.neg}
@@ -72,12 +85,11 @@ CACHE = OrderedDict()
 MAX_CACHE = 256
 
 STATS = {
-    "version": "5.0.3",
+    "version": "5.0.2",
     "route_mode": "AUTO",
     "local_profile": "MICRO_IA_RAPIDA",
     "local_model": LOCAL_MODEL,
     "api_key": os.environ.get("OPENROUTER_API_KEY", ""),
-    "ds_key": os.environ.get("DEEPSEEK_API_KEY", ""),
     "requests_total": 0,
     "cache_hits": 0,
     "tokens_saved": 0,
@@ -88,7 +100,7 @@ STATS = {
 
 def port_open(port):
     try:
-        with socket.create_connection(("localhost", port), timeout=0.15): return True
+        with socket.create_connection(("127.0.0.1", port), timeout=0.15): return True
     except OSError:
         return False
 
@@ -100,7 +112,7 @@ def open_upstream(url, payload, key="local", timeout=90):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {key}",
             "HTTP-Referer": "https://github.com",
-            "X-Title": "OpenCode Neuro-Symbolic Hybrid v5.0.3"
+            "X-Title": "OpenCode Neuro-Symbolic Hybrid v5.0.2"
         },
         method="POST"
     )
@@ -116,10 +128,11 @@ class HybridHandler(BaseHTTPRequestHandler):
             return self._reply(200, body)
         if self.path.endswith("/stats"):
             with STATE_LOCK:
-                s = {k: v for k, v                 s["has_key"] = bool(STATS["ds_key"] or STATS["api_key"] or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("OPENROUTER_API_KEY"))
+                s = {k: v for k, v in STATS.items() if k != "api_key"}
+                s["has_key"] = bool(STATS["api_key"] or os.environ.get("OPENROUTER_API_KEY"))
                 body = json.dumps(s).encode("utf-8")
             return self._reply(200, body)
-        self._reply(200, b"OpenCode Neuro-Symbolic Hybrid Proxy v5.0.3 ONLINE")
+        self._reply(200, b"OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 ONLINE")
 
     def do_POST(self):
         if self.path.endswith("/config"):
@@ -129,10 +142,7 @@ class HybridHandler(BaseHTTPRequestHandler):
                 with STATE_LOCK:
                     for k in ("route_mode", "mode", "local_profile", "local_model"):
                         if k in cfg: STATS[k] = cfg[k]
-                    if "api_key" in cfg and cfg["api_key"]:
-                        val = cfg["api_key"].strip()
-                        if val.startswith("sk-or-"): STATS["api_key"] = val
-                        else: STATS["ds_key"] = val
+                    if "api_key" in cfg and cfg["api_key"]: STATS["api_key"] = cfg["api_key"].strip()
                 return self._reply(200, b'{"ok":true}')
             except Exception:
                 return self._reply(400, b'{"ok":false}')
@@ -163,8 +173,7 @@ class HybridHandler(BaseHTTPRequestHandler):
             mode = STATS.get("route_mode", "AUTO")
             prof = STATS.get("local_profile", "MICRO_IA_RAPIDA")
             local_model = STATS["local_model"]
-            or_key = STATS["api_key"] or os.environ.get("OPENROUTER_API_KEY", "")
-            ds_key = STATS["ds_key"] or os.environ.get("DEEPSEEK_API_KEY", "")
+            saved_key = STATS["api_key"] or os.environ.get("OPENROUTER_API_KEY", "")
 
         if not is_stream and cache_key in CACHE:
             CACHE.move_to_end(cache_key)
@@ -178,6 +187,8 @@ class HybridHandler(BaseHTTPRequestHandler):
 
         strata_up = port_open(8080)
         ollama_up = port_open(11434)
+        auth = self.headers.get("Authorization", "").replace("Bearer ", "").strip()
+        user_key = auth if auth not in ("", "strata", "ollama", "local") else saved_key
         local_budget = 120 if "125B" in prof else 512
 
         if mode in ("LOCAL_ONLY", "FORCE_LOCAL") and (strata_up or ollama_up):
@@ -185,17 +196,11 @@ class HybridHandler(BaseHTTPRequestHandler):
             lp = {**payload, "model": local_model, "max_tokens": min(payload.get("max_tokens", local_budget), local_budget)}
             if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC LOCAL", len(full_text), True): return
 
-        last_err = "Start Strata (8080) or check DeepSeek/OpenRouter Key."
-        if ds_key:
-            dp = {**payload, "model": "deepseek-chat"}
-            ok, err_msg = self._try_forward_detail(DEEPSEEK_URL, dp, ds_key, is_stream, cache_key, t0, "DEEPSEEK DIRECT", len(full_text), False)
-            if ok: return
-            last_err = f"DeepSeek: {err_msg}"
-
-        if or_key:
+        last_err = "Start Strata (8080) or check OpenRouter API Key."
+        if user_key:
             for m_cloud in list(DYNAMIC_FREE_MODELS):
                 cp = {**payload, "model": m_cloud}
-                ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, or_key, is_stream, cache_key, t0, f"OR ({m_cloud.split('/')[-1][:12]})", len(full_text), False)
+                ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, user_key, is_stream, cache_key, t0, f"CLOUD ({m_cloud.split('/')[-1][:14]})", len(full_text), False)
                 if ok: return
                 last_err = f"{m_cloud}: {err_msg}"
 
@@ -262,5 +267,6 @@ class HybridHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 if __name__ == "__main__":
-    print(f"⚡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.3 -> http://localhost:{PROXY_PORT}/v1")
-    ThreadingHTTPServer(("localhost", PROXY_PORT), HybridHandler).serve_forever()
+    print(f"⚡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 -> http://127.0.0.1:{PROXY_PORT}/v1")
+    ThreadingHTTPServer(("127.0.0.1", PROXY_PORT), HybridHandler).serve_forever()
+
