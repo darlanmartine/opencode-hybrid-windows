@@ -25,7 +25,7 @@
 
 ## 🌐 Universal Hybrid Proxy (proxy_hibrido.py — Works With Any AI App)
 
-Run **Iniciar-Proxy-Universal.bat** (or python proxy_hibrido.py) to expose a local OpenAI-compatible gateway at **http://127.0.0** for **OpenCode, Cline, Roo Code, Continue.dev**, or custom scripts:
+Run **Iniciar-Proxy-Universal.bat** (or python proxy_hibrido.py) to expose a local OpenAI-compatible gateway at **127.0.0.1:4000/v1** for **OpenCode, Cline, Roo Code, Continue.dev**, or custom scripts:
 * **Privacy & Large-File Lock:** Automatically routes prompts >15 KB or containing sensitive terms (password, secret, cpf, contract, .env) strictly to Local 125B (Port 8080) or Ollama (Port 11434).
 * **0.4s Cloud-to-Local Failover:** Uses fast Free Cloud APIs (1.4s) by default and switches seamlessly to local inference if internet drops or rate limits hit.
 
