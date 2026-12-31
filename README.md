@@ -1,4 +1,4 @@
-<div align="right"><b>🌐 Language:</b> 🇺🇸 English | <a href="README.pt-BR.md">🇧🇷 Português</a> | <a href="https://google.com">🇪🇸 Español</a> | <a href="https://google.com">🇫🇷 Français</a> | <a href="https://google.com">🇩🇪 Deutsch</a> | <a href="https://google.com">🇨🇳 中文</a> | <a href="https://google.com">🇯🇵 日本語</a></div>
+<div align="right"><b>🌐 Language:</b> 🇺🇸 English | <a href="README.pt-BR.md">🇧🇷 Português</a> | <a href="https://github.com">🇪🇸 Español</a> | <a href="https://github.com">🇫🇷 Français</a> | <a href="https://github.com">🇩🇪 Deutsch</a> | <a href="https://github.com">🇨🇳 中文</a> | <a href="https://github.com">🇯🇵 日本語</a></div>
 
 # 🚀 OpenCode + Strata Hybrid (Windows Productivity Kit)
 
