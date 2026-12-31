@@ -1,4 +1,9 @@
-﻿import ctypes
+import socket as _sock
+def _check_worker_port():
+    try:
+        with _sock.create_connection(('127.0.0.1', 8080), timeout=0.25): return True
+    except OSError: return False
+import ctypes
 import locale
 import os
 import subprocess
@@ -200,7 +205,10 @@ root.resizable(False, False)
 top_bar = tk.Frame(root, bg="#0d1117")
 top_bar.pack(fill="x", padx=24, pady=(12, 0))
 
-lang_var = tk.StringVar(value=current_lang)`nlang_menu = ttk.Combobox(top_bar, textvariable=lang_var, values=list(TRANSLATIONS.keys()), width=5, state="readonly")`nlang_menu.pack(side="right")`ntk.Label(top_bar, text="🌐 Language:", font=("Segoe UI", 8, "bold"), fg="#8b949e", bg="#0d1117").pack(side="right", padx=(0, 6))
+lang_var = tk.StringVar(value=current_lang)
+lang_menu = ttk.Combobox(top_bar, textvariable=lang_var, values=list(TRANSLATIONS.keys()), width=5, state="readonly")
+lang_menu.pack(side="right")
+tk.Label(top_bar, text="🌐 Language:", font=("Segoe UI", 8, "bold"), fg="#8b949e", bg="#0d1117").pack(side="right", padx=(0, 6))
 
 tk.Label(root, text="OpenCode + Strata Hybrid", font=("Segoe UI", 16, "bold"), fg="#f0f6fc", bg="#0d1117").pack(pady=(2, 2))
 sub_lbl = tk.Label(root, text="", font=("Segoe UI", 9), fg="#8b949e", bg="#0d1117")
