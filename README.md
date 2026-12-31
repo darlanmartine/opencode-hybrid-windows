@@ -4,9 +4,17 @@
 
 > **An open-source Windows toolkit to run terminal AI coding agents by seamlessly switching between ultra-fast Free Cloud APIs (1.4s) and Local 125B LLMs — with 1-click RAM/VRAM reclamation and automatic multi-language support.**
 
-![License MIT](https://shields.io)
-![Platform Windows](https://shields.io)
-![Multi-Language](https://shields.io)
+![License MIT](https://shields.io/badge/license-MIT-blue.svg)
+![Platform Windows](https://shields.io/badge/platform-Windows-0078D6.svg)
+![Multi-Language](https://shields.io/badge/languages-8%20supported-success.svg)
+
+---
+
+<p align="center">
+  <img src="assets/painel_demo.gif" alt="OpenCode + Strata Hybrid Cockpit Live Demo" width="100%"/>
+  <br/>
+  <b>🔥 Live Demo: Freeing 19.5 GB of RAM (99% ➔ 18% in 2s) & Switching to 1.4s Cloud Mode</b>
+</p>
 
 ---
 
