@@ -1,195 +1,32 @@
-<div align="right">
-  <b>🌐 Language:</b> <a href="README.md">🇺🇸 English</a> | 🇧🇷 Português (Brasil)
-</div>
+<div align="right"><b>🌐 Idioma:</b> <a href="README.md">🇺🇸 English</a> | 🇧🇷 Português</div>
 
-# 🚀 OpenCode + Strata Hybrid (Windows Productivity Kit)
+<p align="center"><img src="assets/hero_banner.png" alt="Hero Banner" width="100%"></p>
 
-> **An open-source Windows toolkit that runs terminal AI coding agents by seamlessly switching between ultra-fast Free Cloud APIs (1.4s) and Local 125B LLMs — with 1-click RAM/VRAM reclamation and automatic multi-language support.**
+<p align="center"><a href="https://github.com/releases/latest"><img src="https://img.shields.io/badge/Baixar_Cockpit-v2.2.0_(.EXE)-2ea44f?style=for-the-badge" alt="Baixar v2.2.0"></a></p>
 
-![License MIT](https://shields.io/badge/license-MIT-blue.svg)
-![Platform Windows](https://shields.io/badge/platform-Windows-0078D6.svg)
-![Multi-Language](https://shields.io/badge/languages-8%20suportados-success.svg)
+## 🔥 Destaques & Cockpit Visual
 
-## 📐 Diagrama de Arquitetura
+* **770x Mais Rápido:** Reduz a latência média de **18 min** para **1,4s** no Modo Nuvem Híbrido.
+* **-96% de Overhead de Contexto:** Enxuga o carregamento inicial de **15.826** para **602 tokens**.
+* **Orquestração Multi-Agente:** A IA da nuvem delega tarefas pesadas/privadas para o modelo local 125B com **auto-fallback em 0,4s**.
+* **Limpeza de RAM com 1 Clique:** Libera **~19,5 GB de RAM** em 2 segundos antes de abrir jogos ou apps pesados.
 
-```mermaid
-`mermaid
-flowchart LR
-`
-    User["Usuário"] --> OpenCode["OpenCode Agent<br/>(Contexto Enxuto: 602 tokens)"]
-    OpenCode --> FastTasks["Tarefas Rápidas (1.4s)"] --> Cloud["Cloud Architect<br/>(Gemini / OpenRouter Free)"]
-    OpenCode --> HeavyTasks["Tarefas Pesadas / Offline"] --> Worker["Hybrid Worker<br/>(delegar_local.py)"] --> Strata["Niko1221/Strata 125B<br/>(Porta 8080)"]
-    Strata -.->|Auto-Fallback (0.4s)| Cloud
-    GUI["Windows GUI Cockpit<br/>(painel_hibrido.py)"] --> Clean["1-Click RAM/VRAM Cleanup<br/>(~19,5 GB liberados)"]
-```
+<p align="center"><img src="assets/painel_preview.png" alt="Cockpit UI" width="720"></p>
 
----
+## 📊 Benchmarks & Consumo de Memória
 
-<p align="center">
-  <img src="assets/painel_preview.png" alt="OpenCode + Strata Hybrid Cockpit Live Demo" width="100%"/>
-  <br/>
-  <b>🔥 Demonstração ao Vivo: Liberando 19,5 GB de RAM (99% ➔ 18% em 2s) & Alternando para o Modo Nuvem (1,4s)</b>
-</p>
-
----
-
-## 💡 Why a Hybrid AI Architecture?
-
-Running terminal AI agents like **OpenCode** on Windows usually forces a painful trade-off:
-* **Cloud-Only (Nuvem only):** Fast, but vulnerable to strict free-tier rate limits or high costs on large codebases.
-* **Local-Only (Local only):** Large models like `Qwen 3.8 Coder 125B` (via **Strata**) offer total privacy and unlimited usage, but consume ~23 GB RAM and ~11 GB VRAM, requiring manual cleanup before running heavy workloads, rendering, or games.
-
-This project bridges both worlds with **3 one-click Desktop shortcuts**, **-96% prompt context optimization**, **dynamic language matching**, and **1-word automation triggers**.
-
----
-
-## 📊 Real-World Performance & Hardware Benchmarks
-
-Tested on Windows (24 GB DDR4 RAM, 12 GB VRAM GPU, NVMe SSD):
-
-![Performance Benchmark](assets/performance_benchmark.png)
-
-![Hardware Footprint](assets/hardware_footprint.png)
-
----
-
-## ⚡ The 3 One-Click Operating Modes
-
-The installer automatically creates three `.bat` launchers on your Desktop (compatible with standard or **OneDrive** Desktops):
-
-| Desktop Shortcut | Best Used For | Hardware Footprint | Average Speed |
-| :--- | :--- | :--- | :--- |
-| **`Iniciar-IA-Nuvem.bat`** (`Start-AI-Cloud.bat`) | **80% of daily work:** rapid coding, scripts, and debugging without closing browser tabs or apps. | **~0.7 GB RAM** / GPU idle | **1.4s – 5s** (OpenRouter Free) |
-| **`Iniciar-IA-Local.bat`** (`Start-AI-Local.bat`) | **20% heavy / offline tasks:** large files, full privacy, and zero daily token limits. | **~23.6 GB RAM** / **10.8 GB VRAM** | **8 – 14 tok/s** (Strata 125B) |
-| **`Encerrar-IA-Liberar-PC.bat`** (`Stop-AI-Free-RAM.bat`) | **End of session / Heavy apps:** kills hidden local LLM processes, flushes DNS, and restores Explorer. | Reclaims **~19.5 GB RAM** | Instant (~2 seconds) |
-
----
-
-## 🖥️ Visual Hybrid Panel (`painel_hibrido.py`)
-
-A modern **Dark Mode (#0d1117)** graphical control panel built with pure **tkinter** (zero external dependencies):
-
-* Live Windows RAM gauge (total / used / free) refreshing every **2 seconds**.
-* 3 large one-click buttons mirroring the Desktop shortcuts:
-  * **⚡ Modo NuvCloud (OpenRouter Free)** — opens OpenCode in your user folder without closing anything.
-  * **🧠 Modo Local 125B (Strata)** — quietly closes heavy browsers, then launches the Strata server + OpenCode.
-  * **🧹 Liberar Memory & Encerrar IA** — kills local `strata / opencode / node-llama` processes and reclaims RAM.
-* Fully bilingual interface (Portuguese / English).
-
-```powershell
-python painel_hibrido.py
-```
-
----
-
-## 🗣️ 1-Word Automation Triggers (`meupilot` Skill)
-
-Type a single word inside OpenCode to manage your system without writing prompts (works in English and Portuguese):
-
-* **`status`** — Checks free/total RAM, active processes, port `8080` status, and active default model.
-* **`clean`** / **`limpar`** — Closes heavy background browsers/apps (keeping Terminal, OpenCode, Strata, and GPU drivers safe) and flushes DNS.
-* **`pin-cloud`** / **`fixar-nuvem`** — Sets `OpenRouter Free` as the default startup model in `opencode.json`.
-* **`pin-local`** / **`fixar-local`** — Sets `Strata Local 125B` as the default startup model in `opencode.json`.
-
----
-
-## 🛠️ Quick Installation (2 Minutes)
-
-1. Install **[OpenCode](https://opencode.ai)** on Windows *(and optionally **[Strata](https://github.com)** for local 125B inference)*.
-2. Get a free API key from **[OpenRouter](https://openrouter.ai)** (`sk-or-...`).
-3. Clone or download this repository, open **PowerShell** inside the folder, and run:
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   .\install.ps1
-   ```
-4. Choose your shortcut language: **1 = English** | **2 = Português PT-BR**.
-5. Use the **Cloud shortcut** for daily work. Run `/connect` once to paste your OpenRouter key.
-
----
-
-## 📁 Repository Structure
-
-```
-opencode-strata-hybrid/
-├── install.ps1              # Universal bilingual installer
-├── painel_hibrido.py        # Dark-mode tkinter visual panel (live RAM + 3 modes)
-├── generate_charts.py       # Generates global benchmark charts
-├── assets/                  # Chart images (auto-generated)
-├── .gitignore
-├── LICENSE                  # MIT License
-├── README.md                # English version (default)
-└── README.pt-BR.md          # This file (Portuguese - Brazil)
-```
-
----
-
-## 🔧 Manual Configuration (Optional)
-
-If you prefer manual setup, the installer does the following:
-
-**`$env:USERPROFILE\.config\opencode\opencode.json`** — Hybrid provider config:
-```json
-{
-  "$schema": "https://opencode.ai",
-  "provider": {
-    "strata": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Strata Local",
-      "options": {
-        "baseURL": "http://127.0.0.1:8080/v1",
-        "apiKey": "strata"
-      },
-      "models": {
-        "qwen3.8-flash-next-coder-iq1_m": {
-          "name": "Qwen 3.8 Coder IQ1_M (Local)",
-          "limit": { "context": 32768, "output": 4096 },
-          "options": { "reasoningEffort": "low" }
-        }
-      }
-    }
-  },
-  "model": "openrouter/nvidia/nemotron-3-ultra-253b-a12b:free"
-}
-```
-
-**Skills installed to `$env:USERPROFILE\.config\opencode\skills\`:**
-- `strata-turbo` — Speed & context optimization
-- `meupilot` — 1-word triggers (status, clean/limpar, pin-cloud/fixar-nuvem, pin-local/fixar-local)
-
----
-
-## 🌍 Multi-Language Support
-
-The installer detects your Windows UI language preference and creates shortcuts accordingly. The `meupilot` skill **dynamically matches** the language of your prompt — reply in English, Portuguese, Spanish, or any language you use.
-
----
-
-## 📜 License
-
-**MIT License** — Free for personal and commercial use. See [LICENSE](LICENSE).
-
----
-
-
----
+<p align="center"><img src="assets/performance_benchmark.png" alt="Benchmarks" width="100%"></p>
+<p align="center"><img src="assets/hardware_footprint.png" alt="Footprint" width="100%"></p>
 
 ## 💻 Roda em Qualquer PC Windows (3 Perfis de Hardware)
 
-Como o consumo inicial de contexto foi reduzido em **-96% (602 tokens)**, você não precisa de um computador caro para usar este kit:
+<p align="center"><img src="assets/hardware_tiers.png" alt="Hardware Tiers" width="100%"></p>
 
-| Perfil de Máquina | Configuração | Modo Recomendado | Consumo de Memória |
-| :--- | :--- | :--- | :--- |
-| **🟢 Nível 1: Notebook Básico / Escritório** | **4 GB – 8 GB RAM** (Vídeo integrado / CPU antiga) | **100% Modo Nuvem** (Google Gemini 3.5 Flash Lite / OpenRouter Free) | **~0,7 GB RAM** / 0% GPU |
-| **🟡 Nível 2: PC Intermediário** | **16 GB RAM** + **6 GB – 8 GB VRAM** (GTX 1660 / RTX 3060 / RX 6600) | **Híbrido Nuvem + Ollama** (qwen2.5-coder:7b / qwen3:8b) | **~6,5 GB RAM** / **~5,5 GB VRAM** |
-| **🟣 Nível 3: Workstation / Gamer** | **24 GB – 32 GB+ RAM** + **12 GB+ VRAM** (RX 6750 XT / RTX 4070+) | **Híbrido Nuvem + [Niko1221/Strata](https://github.com) 125B** + Limpeza RAM | **~23,6 GB RAM** / **~10,8 GB VRAM** |
+## 🛠 Instalação Rápida
 
-## 🤝 Contributing
+1. Baixe o **OpenCode-Hybrid-Cockpit.exe** em [Releases v2.2.0](https://github.com/releases/latest) ou rode `.\install.ps1` no PowerShell.
+2. Conecte sua chave gratuita via `/connect` no OpenCode e use gatilhos de 1 palavra (`status`, `doctor`, `clean`, `offline`).
 
-PRs welcome for:
-- Additional language localizations
-- New benchmark scenarios
-- Improved process cleanup logic
-- ARM64 / Linux compatibility layers
+## 📜 Licença
 
-
-
+**Licença MIT** — Livre para uso pessoal e comercial. Veja [LICENSE](LICENSE).
