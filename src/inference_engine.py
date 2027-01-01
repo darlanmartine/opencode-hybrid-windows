@@ -14,7 +14,9 @@ import json
 import os
 import platform
 import re
+import threading
 import time
+_GLOBAL_GPU_LOCK = threading.Lock()
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -345,11 +347,19 @@ class StrataInferenceEngine:
                 kwargs["grammar"] = LlamaGrammar.from_string(JSON_GBNF_GRAMMAR)
 
             try:
-                resp = self._llm.create_chat_completion(**kwargs)
+                if not hasattr(self, '_gpu_lock'):
+                    self._gpu_lock = threading.Lock()
+                with _GLOBAL_GPU_LOCK:
+                    self._llm.reset()
+                    resp = self._llm.create_chat_completion(**kwargs)
             except Exception:
                 kwargs.pop("tools", None)
                 kwargs.pop("tool_choice", None)
-                resp = self._llm.create_chat_completion(**kwargs)
+                if not hasattr(self, '_gpu_lock'):
+                    self._gpu_lock = threading.Lock()
+                with _GLOBAL_GPU_LOCK:
+                    self._llm.reset()
+                    resp = self._llm.create_chat_completion(**kwargs)
             msg_obj = resp["choices"][0]["message"]
             tool_calls = msg_obj.get("tool_calls")
             raw_text = msg_obj.get("content") or ""
