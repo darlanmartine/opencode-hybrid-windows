@@ -66,7 +66,7 @@ HTML_UI = """<!DOCTYPE html>
   <h1>🛡️ Strata Sentinel — Console Web de Auditoria AppSec</h1>
   <div class="sub">Audite qualquer diretório Python localmente na GPU + Gere Patches AST + Exporte PDF Assinado</div>
   <div class="bar">
-    <input id="target" value="src" placeholder="Caminho da pasta (ex: src ou C:\meu_projeto)"/>
+    <input id="target" value="src" placeholder="Caminho da pasta (ex: src ou C:/meu_projeto)"/>
     <button id="btnScan" onclick="runScan()">▶ Auditar Pasta Agora</button>
     <button class="sec" onclick="window.open('/export-pdf','_blank')">📄 Exportar PDF Assinado</button>
     <button style="background:#475569" onclick="window.open('/report','_blank')">📊 Ver Relatório HTML</button>
