@@ -1,0 +1,23 @@
+[
+  {
+    "timestamp": "2027-01-01T17:14:17.730612+00:00",
+    "route": "GBNF_VULKAN_GPU",
+    "redacted_count": 3,
+    "latency_ms": 4910.05,
+    "signature": "a5f47b5470ecc7ac0b22faad0dfde54aa9129fc6ef7ac0fecbaa9609efd397d1"
+  },
+  {
+    "timestamp": "2027-01-01T17:14:22.553136+00:00",
+    "route": "GBNF_VULKAN_GPU",
+    "redacted_count": 3,
+    "latency_ms": 4822.52,
+    "signature": "4a005cad0d4373b6f061549b6c681d7812c00dc2bfc2444a8e990fc539219715"
+  },
+  {
+    "timestamp": "2027-01-01T17:14:27.223219+00:00",
+    "route": "GBNF_VULKAN_GPU",
+    "redacted_count": 3,
+    "latency_ms": 4670.36,
+    "signature": "5e5f05e1dc06afc507d1aba9ebf1c5ab66d3f0fcaff1a19a376398fe2c73a456"
+  }
+]
