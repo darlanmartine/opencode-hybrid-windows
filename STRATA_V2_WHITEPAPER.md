@@ -27,6 +27,9 @@ Instead of relying on a single probabilistic LLM pass, Strata orchestrates four 
 
 ## 3. Comparative Benchmark vs. Industry Guardrails & AI Gateways
 
+![Strata Sovereign v2.0 vs Industry Platforms](./assets/market_latency_comparison.png)
+
+
 | Solution / Framework | Inspection Latency | Defense Architecture | Offline Cryptographic Proof (`Ed25519` + `Merkle`) | Native MCP + Zero-Egress Socket Lock |
 | :--- | :--- | :--- | :--- | :--- |
 | **Strata Sovereign v2.0 (This Work)** | **2.91 ms – 5.63 ms** | Deterministic Symbolic + AST + Socket Trap | **Yes (Windows DPAPI Hardware + Web Crypto)** | **Yes (`0.67 ms – 5.63 ms` \| 8/8 Blocked)** |
