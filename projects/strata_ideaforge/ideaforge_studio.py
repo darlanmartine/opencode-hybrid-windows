@@ -121,7 +121,7 @@ def run_super_intelligence(idea_text: str) -> Dict[str, Any]:
 
     # 2. Engenheiro V1 (Prototipo Inicial)
     code_v1, ms2 = ask_gpu(
-        "Engenheiro Python Senior. Escreva uma implementacao funcional completa (classes, type hints, docstrings e um bloco if __name__ == '__main__': com assert de auto-teste). Retorne APENAS codigo Python limpo sem markdown.",
+        "Engenheiro Python Senior. Escreva codigo Python real (com import, class e def) e um bloco if __name__ == '__main__': com assert. NUNCA retorne JSON. Retorne APENAS codigo Python puro sem markdown.",
         f"Blueprint: {json.dumps(blueprint, ensure_ascii=False)}\nIdeia: {idea_text}",
         max_tokens=480,
     )
@@ -134,7 +134,7 @@ def run_super_intelligence(idea_text: str) -> Dict[str, Any]:
     )
 
     code_v2, ms4 = ask_gpu(
-        "Engenheiro Python Senior. Reescreva o codigo incorporando TODAS as melhorias da revisao tecnica e garantindo um auto-teste assert funcional no __main__. Retorne APENAS codigo Python puro sem markdown.",
+        "Engenheiro Python Senior. Reescreva o codigo Python (com class e def) aplicando a revisao tecnica e mantendo assert no __main__. NUNCA retorne JSON. Retorne APENAS codigo Python puro sem markdown.",
         f"Codigo V1:\n{code_v1[:2000]}\n\nRevisao Tecnica:\n{critique_raw}",
         max_tokens=520,
     )
