@@ -44,3 +44,6 @@ Issues = "https://github.com/darlanmartine/opencode-hybrid-windows/issues"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["src*"]
+
+[tool.setuptools]
+py-modules = ["strata_crypto_engine", "strata_certify", "strata_leadforge_auditor", "strata_leadforge_batch", "strata_gateway_hook", "strata_asgi_middleware"]
