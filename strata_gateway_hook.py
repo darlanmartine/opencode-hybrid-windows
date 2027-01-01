@@ -1,4 +1,4 @@
-﻿import threading
+import threading
 from strata_crypto_engine import StrataTrustEngine
 
 _ENGINE = None

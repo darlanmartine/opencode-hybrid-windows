@@ -1,4 +1,4 @@
-﻿import os, csv
+import os, csv
 from strata_leadforge_auditor import generate_b2b_dossier
 
 TARGETS = [
