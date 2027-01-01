@@ -1,3 +1,4 @@
+from strata_gateway_hook import record_gateway_proof_async
 import ast
 import hashlib
 import json
@@ -303,7 +304,7 @@ class HybridHandler(BaseHTTPRequestHandler):
         with STATE_LOCK:
             STATS["avg_ms"] = ms
             STATS["tokens_saved"] += max(1, text_len // 4)
-            STATS["last_route"] = f"NATIVE 125B ({res['source']} · {res['total_ms']}ms)"
+            STATS["last_route"] = f"NATIVE 125B ({res['source']} Â· {res['total_ms']}ms)"
         oai_resp = {
             "id": f"chatcmpl-strata-{int(time.time())}",
             "object": "chat.completion",
@@ -401,7 +402,7 @@ class HybridHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 if __name__ == "__main__":
-    print(f"⚡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 -> http://127.0.0.1:{PROXY_PORT}/v1")
+    print(f"âš¡ OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 -> http://127.0.0.1:{PROXY_PORT}/v1")
     ThreadingHTTPServer(("127.0.0.1", PROXY_PORT), HybridHandler).serve_forever()
 
 
