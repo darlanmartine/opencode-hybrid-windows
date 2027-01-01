@@ -33,3 +33,5 @@ signed_b2b_dossiers/
 *.bak
 *.egg-info/
 Checklist_LinkedIn*
+
+POST_*.txt

@@ -16,7 +16,7 @@
 
 **Ultra-Low Latency Local-First & Zero-Trust AI Gateway for Windows** — Combines native GPU inference (**2.28s** AST-verified Python code / **4.8s–6.0s** nested GBNF JSON on consumer 12GB GPUs), **1.91 ms** prefix/LRU cache bursts, **8/8 concurrent GPU requests in 5.1s**, deterministic **0.1 ms LGPD/PII redaction** before network routing, and **HMAC-SHA256** cryptographic audit logging.
 
-![Cockpit Live Demo](https://raw.githubusercontent.com/install.ps1/assets/cockpit_demo.gif)
+![Cockpit Live Demo](./assets/cockpit_demo.gif)
 
 ---
 
@@ -25,7 +25,7 @@
 Copy and paste **one single line** into PowerShell. Strata automatically detects your GPU/CPU tier, downloads the optimal GGUF model (`7B` for 12GB+ VRAM workstations or ultra-fast `1.5B` for mid-range laptops), starts the Zero-Trust Gateway, and opens the Live Cockpit:
 
 ```powershell
-irm https://raw.githubusercontent.com/install.ps1/install.ps1 | iex
+irm https://raw.githubusercontent.com/darlanmartine/opencode-hybrid-windows/main/install.ps1 | iex
 ```
 
 * **Portable `.exe` (No Python Required):** Download `StrataHybrid-Windows-x64.exe` directly from the [GitHub Releases](https://github.com/darlanmartine/opencode-hybrid-windows/releases) tab.
@@ -48,7 +48,7 @@ Reproducible anytime on your own hardware via `python -m tests.e2e_production_su
 | **5. 10x Cache Burst Throughput** | **`1.91 ms / req`** | Sub-2ms warm prefix/LRU memory cache hits |
 | **6. 8x Concurrent GPU Stress Test** | **`5.10s` (`8/8 OK`)** | Zero drops under simultaneous multi-thread Vulkan load |
 
-![AegisFlow Benchmark Charts](https://raw.githubusercontent.com/install.ps1/projects/aegisflow_benchmark/benchmark_charts.png)
+![AegisFlow Benchmark Charts](./projects/aegisflow_benchmark/benchmark_charts.png)
 
 ---
 
