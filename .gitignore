@@ -20,3 +20,7 @@ __pycache__/
 strata_compliance.proof.json
 b2b_compliance_dossier.html
 b2b_dossiers/
+
+build/
+dist/
+*.spec
