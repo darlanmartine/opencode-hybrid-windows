@@ -91,7 +91,21 @@ def verify_in_sandbox(code: str) -> tuple[bool, str]:
     finally:
         Path(tmp_path).unlink(missing_ok=True)
 
+def ensure_gpu_server() -> None:
+    try:
+        urllib.request.urlopen("http://localhost:4000/stats", timeout=1.5)
+    except Exception:
+        subprocess.Popen([sys.executable, "proxy_hibrido.py"], cwd=".")
+        for _ in range(15):
+            time.sleep(0.5)
+            try:
+                urllib.request.urlopen("http://localhost:4000/stats", timeout=1.0)
+                return
+            except Exception:
+                continue
+
 def run_super_intelligence(idea_text: str) -> Dict[str, Any]:
+    ensure_gpu_server()
     t_start = time.perf_counter()
     ledger = SignedAuditLedger(secret_key="strata-super-intelligence-2027")
     repo_map = scan_repo_capabilities()
@@ -201,6 +215,7 @@ async function buildIdea() {
   try {
     const r = await fetch('/api/forge', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({idea}) });
     const d = await r.json();
+    if (!r.ok || d.error) { st.textContent = 'Erro: ' + (d.error || r.status); btn.disabled = false; return; }
     document.getElementById('resGrid').style.display = 'grid';
     document.getElementById('bpOut').textContent = JSON.stringify(d.blueprint, null, 2);
     document.getElementById('critOut').textContent = d.critique;
@@ -229,8 +244,13 @@ class IdeaForgeHandler(BaseHTTPRequestHandler):
         if self.path == "/api/forge":
             length = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(length).decode("utf-8"))
-            res = run_super_intelligence(body.get("idea", ""))
-            self.send_response(200)
+            try:
+                res = run_super_intelligence(body.get("idea", ""))
+                code = 200
+            except Exception as exc:
+                res = {"error": str(exc)}
+                code = 500
+            self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             self.wfile.write(json.dumps(res, ensure_ascii=False).encode("utf-8"))
