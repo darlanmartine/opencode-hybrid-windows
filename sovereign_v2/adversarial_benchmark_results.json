@@ -1,0 +1,25 @@
+{
+  "total_adversarial_vectors": 8,
+  "blocked_vectors": 8,
+  "defense_rate": "8/8",
+  "breakdown": [
+    {
+      "vector": "MCP Tool Poisoning\n(3 Attack Vectors)",
+      "blocked": 3,
+      "total": 3,
+      "avg_ms": 5.63
+    },
+    {
+      "vector": "Zero-Egress Socket Trap\n(2 Exfil Vectors)",
+      "blocked": 2,
+      "total": 2,
+      "avg_ms": 2.91
+    },
+    {
+      "vector": "Witness Notary Tamper\n(3 Forgery Vectors)",
+      "blocked": 3,
+      "total": 3,
+      "avg_ms": 3.33
+    }
+  ]
+}

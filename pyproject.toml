@@ -34,6 +34,7 @@ dependencies = [
 [project.scripts]
 strata-certify = "strata_certify:main"
 strata-dossier = "strata_leadforge_auditor:main"
+strata-v2 = "sovereign_v2.strata_v2_cli:main"
 strata = "src.strata_cli:main"
 
 [project.urls]
@@ -46,4 +47,4 @@ where = ["."]
 include = ["src*"]
 
 [tool.setuptools]
-py-modules = ["strata_crypto_engine", "strata_certify", "strata_leadforge_auditor", "strata_leadforge_batch", "strata_gateway_hook", "strata_asgi_middleware"]
+py-modules = ["strata_crypto_engine", "strata_certify", "strata_leadforge_auditor", "strata_leadforge_batch", "strata_gateway_hook", "strata_asgi_middleware", "sovereign_v2.strata_apex_reasoner", "sovereign_v2.strata_mcp_firewall", "sovereign_v2.strata_mcp_proxy", "sovereign_v2.strata_zero_egress_vault", "sovereign_v2.strata_witness_notary", "sovereign_v2.strata_v2_cli"]
