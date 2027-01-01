@@ -214,8 +214,7 @@ async function buildIdea() {
   st.textContent = "Executando Loop Recursivo V1 -> Auto-Critica -> V2 + Teste Sandbox na GPU...";
   try {
     const r = await fetch('/api/forge', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({idea}) });
-    const d = await r.json();
-    if (!r.ok || d.error) { st.textContent = 'Erro: ' + (d.error || r.status); btn.disabled = false; return; }
+    const d = await r.json(); if (!r.ok || d.error) { st.textContent = 'Erro: ' + (d.error || r.status); btn.disabled = false; return; }
     document.getElementById('resGrid').style.display = 'grid';
     document.getElementById('bpOut').textContent = JSON.stringify(d.blueprint, null, 2);
     document.getElementById('critOut').textContent = d.critique;
