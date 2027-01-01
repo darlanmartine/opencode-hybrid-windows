@@ -89,30 +89,30 @@ def scan_directory(target_dir: str, out_proof: str, ci_mode: bool = False, inclu
 
 def main():
     p = argparse.ArgumentParser(description="Strata Zero-Trust AST & Proof-of-Compliance CLI")
-        sub = p.add_subparsers(dest="cmd", required=True)
-    
-        c_scan = sub.add_parser("certify")
-        c_scan.add_argument("--path", default=".")
-        c_scan.add_argument("--out", default="strata_compliance.proof.json")
-        c_scan.add_argument("--ci", action="store_true")
-        c_scan.add_argument("--include-tests", action="store_true")
-    
-        c_ver = sub.add_parser("verify")
-        c_ver.add_argument("proof_file")
-    
-        sub.add_parser("audit-ledger")
-    
-        args = p.parse_args()
-        if args.cmd == "certify":
-            sys.exit(scan_directory(args.path, args.out, args.ci, args.include_tests))
-        elif args.cmd == "verify":
-            ok, msg = StrataTrustEngine.verify_receipt(json.load(open(args.proof_file, "r", encoding="utf-8")))
-            print(msg)
-            sys.exit(0 if ok else 1)
-        elif args.cmd == "audit-ledger":
-            ok, msg = StrataTrustEngine.verify_ledger_chain()
-            print(msg)
-            sys.exit(0 if ok else 1)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    c_scan = sub.add_parser("certify")
+    c_scan.add_argument("--path", default=".")
+    c_scan.add_argument("--out", default="strata_compliance.proof.json")
+    c_scan.add_argument("--ci", action="store_true")
+    c_scan.add_argument("--include-tests", action="store_true")
+
+    c_ver = sub.add_parser("verify")
+    c_ver.add_argument("proof_file")
+
+    sub.add_parser("audit-ledger")
+
+    args = p.parse_args()
+    if args.cmd == "certify":
+        sys.exit(scan_directory(args.path, args.out, args.ci, args.include_tests))
+    elif args.cmd == "verify":
+        ok, msg = StrataTrustEngine.verify_receipt(json.load(open(args.proof_file, "r", encoding="utf-8")))
+        print(msg)
+        sys.exit(0 if ok else 1)
+    elif args.cmd == "audit-ledger":
+        ok, msg = StrataTrustEngine.verify_ledger_chain()
+        print(msg)
+        sys.exit(0 if ok else 1)
 
 if __name__ == "__main__":
     main()

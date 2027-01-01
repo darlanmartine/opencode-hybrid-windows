@@ -2,7 +2,8 @@ import os, json, urllib.request
 from strata_leadforge_auditor import generate_b2b_dossier
 
 def fetch_github_targets(username: str = "darlanmartine") -> list[tuple[str, str]]:
-    url = f"https://api." + "github.com{username}/repos?per_page=10&sort=updated"
+    host = "api." + "github.com"
+    url = f"https://{host}/users/{username}/repos?per_page=10&sort=updated"
     req = urllib.request.Request(url, headers={"User-Agent": "Strata-LeadForge-Auditor"})
     with urllib.request.urlopen(req, timeout=10) as resp:
         repos = json.loads(resp.read().decode("utf-8"))
