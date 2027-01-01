@@ -36,10 +36,15 @@ class CognitiveBrainTrainer:
     def store_gold_example(self, domain: str, prompt: str, response: str, score: float = 1.0) -> None:
         kw = " ".join(sorted(self._extract_keywords(prompt)))
         conn = sqlite3.connect(str(self.db_path))
-        conn.execute(
-            "INSERT INTO episodic_memory (created_at, domain, keywords, prompt, gold_response, score) VALUES (?, ?, ?, ?, ?, ?)",
-            (datetime.now(timezone.utc).isoformat(), domain, kw, prompt, response, score),
-        )
+        exists = conn.execute("SELECT id FROM episodic_memory WHERE prompt = ? LIMIT 1", (prompt,)).fetchone()
+        if exists:
+            conn.execute("UPDATE episodic_memory SET gold_response = ?, created_at = ? WHERE id = ?", (response, datetime.now(timezone.utc).isoformat(), exists[0]))
+        else:
+            conn.execute(
+                "INSERT INTO episodic_memory (created_at, domain, keywords, prompt, gold_response, score) VALUES (?, ?, ?, ?, ?, ?)",
+                (datetime.now(timezone.utc).isoformat(), domain, kw, prompt, response, score),
+            )
+        conn.execute("DELETE FROM episodic_memory WHERE id NOT IN (SELECT id FROM episodic_memory ORDER BY score DESC, id DESC LIMIT 500)")
         conn.commit()
         conn.close()
 

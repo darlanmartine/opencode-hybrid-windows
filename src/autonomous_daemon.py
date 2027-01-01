@@ -19,20 +19,32 @@ OUT_PROJECTS.mkdir(parents=True, exist_ok=True)
 
 MISSION_QUEUE: List[Dict[str, str]] = [
     {
-        "topic": "Extracao Automatizada de Contratos e Notas Fiscais em PDF com LGPD",
-        "build_task": "Crie uma classe Python ContractRiskScanner que analisa texto de contrato, detecta multas/prazos e mascara CPFs/CNPJs, com assert no __main__. Retorne APENAS codigo Python.",
+        "topic": "Padroes avancados de Python assincrono asyncio, filas resilientes e circuit breaker",
+        "build_task": "Crie uma classe Python AsyncCircuitBreaker com estados CLOSED, OPEN e HALF_OPEN e teste com assert no __main__. Retorne APENAS codigo Python.",
     },
     {
-        "topic": "Monitoramento de Seguranca AppSec e Auditoria de Repositorios Git",
-        "build_task": "Crie uma classe Python DependencySecurityAuditor que valida imports perigosos via ast.parse e gera relatorio dict, com assert no __main__. Retorne APENAS codigo Python.",
+        "topic": "Engenharia de seguranca AppSec, prevencao de falhas e auditoria criptografica HMAC",
+        "build_task": "Crie uma classe Python TamperProofAuditLog com assinatura HMAC-SHA256 encadeada e assert no __main__. Retorne APENAS codigo Python.",
     },
     {
-        "topic": "Automacao Comercial B2B e Geracao de Propostas Tecnicas com ROI",
-        "build_task": "Crie uma classe Python ROICalculatorB2B que calcula economia mensal e payback de automacao IA para empresas, com assert no __main__. Retorne APENAS codigo Python.",
+        "topic": "Automacao juridica e contabil no Brasil: extracao de contratos PDF e conformidade LGPD",
+        "build_task": "Crie uma classe Python LGPDContractSanitizer que mascara CPF, CNPJ e calcula multa rescisoria percentual, com assert no __main__. Retorne APENAS codigo Python.",
     },
     {
-        "topic": "Otimizacao de Cache Semantico e Roteamento Hibrido Baixo Custo",
-        "build_task": "Crie uma classe Python SemanticCacheManager com expiracao TTL e hit-rate metrics, com assert no __main__. Retorne APENAS codigo Python.",
+        "topic": "Integracao de agentes IA com webhooks, SQLite e geracao de relatorios executivos",
+        "build_task": "Crie uma classe Python WebhookEventStore com SQLite em memoria, deduplicacao por event_id e assert no __main__. Retorne APENAS codigo Python.",
+    },
+    {
+        "topic": "Engenharia de vendas B2B para software: precificacao setup + recorrencia e calculo de ROI",
+        "build_task": "Crie uma classe Python B2BPricingAndROIEngine que calcula setup, mensalidade, economia anual e payback em meses, com assert no __main__. Retorne APENAS codigo Python.",
+    },
+    {
+        "topic": "Prospeccao outbound de alta conversao no LinkedIn para CTOs e donos de PMEs",
+        "build_task": "Crie uma classe Python OutboundLeadScorer que pontua leads B2B por cargo, segmento e dor de automacao, com assert no __main__. Retorne APENAS codigo Python.",
+    },
+    {
+        "topic": "Tecnicas avancadas de RAG hibrido, compressao de tokens e verificacao neuro-simbolica",
+        "build_task": "Crie uma classe Python HybridContextCompressor que remove stopwords, deduplica sentencas e calcula taxa de compressao, com assert no __main__. Retorne APENAS codigo Python.",
     },
 ]
 
@@ -64,7 +76,12 @@ def call_ai(system: str, prompt: str, max_tokens: int = 450) -> str:
         data = json.loads(resp.read().decode("utf-8"))
     return data["choices"][0]["message"]["content"].strip()
 
+def clean_code_fences(raw: str) -> str:
+    lines = [l for l in raw.strip().splitlines() if not l.strip().startswith('```')]
+    return '\n'.join(lines).strip()
+
 def test_sandbox(code: str) -> bool:
+    code = clean_code_fences(code)
     try:
         ast.parse(code)
     except SyntaxError:
@@ -112,6 +129,7 @@ def run_forever(sleep_between_cycles: int = 4) -> None:
                 mission["build_task"],
                 max_tokens=480,
             )
+            code = clean_code_fences(code)
             sandbox_ok = test_sandbox(code)
             saved_file = "N/A"
             if sandbox_ok:
