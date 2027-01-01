@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strata-hybrid-os"
+version = "1.0.0"
+description = "Ultra-Low Latency Neuro-Symbolic AI Gateway: 1.9ms cache, Zero-Trust PII/LGPD shield, AST/GBNF validation & HMAC-SHA256 audit ledger."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Darlan Martins Morais", email = "darlanmartine@gmail.com"}
+]
+keywords = ["ai-gateway", "local-llm", "neuro-symbolic", "zero-trust", "privacy", "llama-cpp", "lgpd", "appsec"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+]
+dependencies = [
+    "psutil>=5.9.0",
+    "pypdf>=4.0.0",
+    "reportlab>=4.0.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/darlanmartine/opencode-hybrid-windows"
+Repository = "https://github.com/darlanmartine/opencode-hybrid-windows"
+Issues = "https://github.com/darlanmartine/opencode-hybrid-windows/issues"
