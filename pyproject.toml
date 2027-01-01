@@ -32,6 +32,8 @@ dependencies = [
 ]
 
 [project.scripts]
+strata-certify = "strata_certify:main"
+strata-dossier = "strata_leadforge_auditor:main"
 strata = "src.strata_cli:main"
 
 [project.urls]
