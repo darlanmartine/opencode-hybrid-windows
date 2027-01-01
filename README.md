@@ -1,43 +1,57 @@
-# ⚡ OpenCode + Strata Hybrid Cockpit (`v5.1.0`)
+# ? Strata Neuro-Symbolic Hybrid OS (v6.3 / v1.0 Global)
 
-**Neuro-Symbolic Split Inference Engine for Windows** — Combines fast local models (`1B–4B` or compressed `125B` short-draft mode) for deterministic **Math/AST validation**, **PII privacy masking**, and **11 ms local LRU caching** with high-speed cloud APIs (`DeepSeek Direct` & `OpenRouter`), 1-click OpenCode setup, and System Tray control.
+**Ultra-Low Latency Local-First & Zero-Trust AI Gateway for Windows** ? Combines native GPU inference (**2.28s** AST-verified Python code / **4.8s?6.0s** nested GBNF JSON on consumer 12GB GPUs), **1.91 ms** prefix/LRU cache bursts, **8/8 concurrent GPU requests in 5.1s**, deterministic **0.1 ms LGPD/PII redaction** before network routing, and **HMAC-SHA256** cryptographic audit logging.
 
-![Cockpit Live Demo](assets/cockpit_demo.gif)
+![Cockpit Live Demo](https://githubusercontent.com/assets/cockpit_demo.gif)
 
-![Hero Banner](assets/hero_banner.png)
+---
 
-## 🏆 Real-World Benchmark vs. Other Platforms (`v5.1.0`)
+## ?? 10-Second Zero-Friction Install (Any PC or Workstation)
 
-Measured live on Windows 11 and reproducible by anyone running `python benchmark.py`:
+Copy and paste **one single line** into PowerShell. Strata automatically detects your GPU/CPU tier, downloads the optimal GGUF model (`7B` for 12GB+ VRAM workstations or ultra-fast `1.5B` for mid-range laptops), starts the Zero-Trust Gateway, and opens the Live Cockpit:
 
-| Platform / Architecture | Repeated / Context Latency | Math & Python Code Accuracy | Token & Cost Efficiency | Privacy (PII) & Windows UX |
-| :--- | :--- | :--- | :--- | :--- |
-| **OpenCode + Strata Hybrid Cockpit (`v5.1.0`)** | **`11 – 12 ms`** *(Warm LRU Cache)*<br>`3,652 ms` *(Cold Cloud + AST)* | **Dual Neuro-Symbolic Layer** *(Pre-exec AST math + Post-exec `ast.parse` verified)* | **`-97%` startup bloat** + history compression (`+41,940` tokens saved/session) | **Local PII Masking** + Native `.exe` & System Tray (`Ctrl+Alt+H`) |
-| **Standard OpenCode / Cline** *(Raw Cloud API)* | `2,500 – 5,000 ms` *(Resends full context every turn)* | **Probabilistic only** *(No deterministic syntax/math guardrails)* | Sends full unfiltered history (burns quotas fast) | Sends raw files/PII directly to cloud; CLI/JSON setup |
-| **100% Local LLM (`30B–125B` Solo)** *(Ollama / LM Studio)* | `5,000 – 25,000+ ms` *(CPU/GPU bottleneck)* | **Probabilistic only** *(Smaller local models hallucinate more)* | $0 API cost, but requires **16 GB – 64 GB RAM/VRAM** | 100% offline, but freezes consumer laptops |
-| **Generic Gateways** *(LiteLLM / Raw Routers)* | `1,500 – 3,500 ms` *(No local semantic/LRU cache)* | **None** *(Pass-through proxy only)* | Full token billing without context pruning | Requires Docker/YAML/CLI; no local PII filter |
+```powershell
+irm https://githubusercontent.com/install.ps1 | iex
+```
 
-![Performance Benchmark](assets/performance_benchmark.png)
+* **Portable `.exe` (No Python Required):** Download `StrataHybrid-Windows-x64.exe` directly from the [GitHub Releases](https://github.com/releases) tab.
+* **Plug Into Any AI Tool:** Point **OpenCode**, **Cursor**, **Cline**, **Continue**, or **n8n** to:
+  * **Base URL:** `http://127.0.0`
+  * **API Key:** `sk-strata-local`
 
-## 🖥️ Visual Cockpit & Live Telemetry
+---
 
-![Cockpit UI](assets/painel_preview.png)
+## ?? Verified Production Benchmarks (RX 6750 XT 12GB Vulkan)
 
-### Key Engineering Differentiators
-- **Split Inference ("Draft & Pass"):** Switch with 1 click between **Fast Micro-AI (`1B–4B`)** and **Compressed `125B` (`120-token` short-draft cap)** so large local models never freeze your PC.
-- **Deterministic Guardrails (`VALIDATED_AST_OK`):** Evaluates mathematical expressions via safe AST before inference and validates every returned Python code block via `ast.parse` before delivery.
-- **Multi-Provider Resilience + Auto-Heal:** Native support for **DeepSeek Direct**, **OpenRouter dynamic `:free` auto-discovery**, and **0.15s local failover** to Strata (`8080`) or Ollama (`11434`).
-- **Reproducible Benchmark Included:** Run `python benchmark.py` anytime to verify latency and `/stats` telemetry on your own hardware.
+Reproducible anytime on your own hardware via `python -m tests.e2e_production_suite`:
 
-## 🚀 Quick Start (Windows)
-1. Download **`OpenCode-Hybrid-Cockpit.exe`** from [Releases](../../releases) or clone this repository and run `python painel_hibrido.py`.
-2. Click **`🔑 Chave API Rede`** to save your DeepSeek or OpenRouter key, then click **`⚡ Modo Neuro-Simbólico`** to launch OpenCode pre-configured at `http://localhost:4000/v1`.
+| Validation Stage | Measured Latency | Verification & Result |
+| :--- | :---: | :--- |
+| **1. Symbolic Guardrail (`rm -rf` / `.env`)** | **`839 ms` (`HTTP 403`)** | Blocked deterministically before touching GPU or Network |
+| **2. LGPD PII Shield + `HMAC-SHA256` Ledger** | **`0.1 ms`** | Redacts CPF/CNPJ/API keys + signs tamper-evident audit receipts |
+| **3. Nested Strict JSON (`GBNF`)** | **`4.8s ? 6.0s`** | 100% schema-valid nested corporate contract extraction |
+| **4. Production Python Code (`ast.parse`)** | **`2.28s`** | Clean code verified via `ast.parse()` before delivery |
+| **5. 10x Cache Burst Throughput** | **`1.91 ms / req`** | Sub-2ms warm prefix/LRU memory cache hits |
+| **6. 8x Concurrent GPU Stress Test** | **`5.10s` (`8/8 OK`)** | Zero drops under simultaneous multi-thread Vulkan load |
 
-## ☕ Support & Contact
-- **Brazil (Pix):** `f78e8393-3aa6-44e1-a6a8-800b90468755`
-- **Global (Ko-fi):** https://ko-fi.com
-- **Contact / Automation Services:** `darlanmartine@gmail.com`
+![AegisFlow Benchmark Charts](https://githubusercontent.com/projects/aegisflow_benchmark/benchmark_charts.png)
 
-## 📜 License
-**MIT License** — Free for personal and commercial use.
+---
 
+## ?? Built-In Production Modules & Showcase Projects
+
+* **??? `projects/strata_sentinel/` (Strata Sentinel v2.0):** Autonomous AppSec scanner with static secret pre-check, GPU deep audit, `ast.parse()` auto-patching, SQLite scan history, and `HMAC-SHA256` receipts.
+* **?? `projects/aegisflow_benchmark/` (Strata AegisFlow):** FinOps & LGPD compliance pipeline extracting real contracts via GBNF JSON with `0.1 ms` PII redaction.
+* **?? `src/doc_vault.py` (Strata DocVault):** Offline Zero-Trust PDF auditor with PII masking and cryptographic receipts.
+* **?? `src/hardware_scaler.py` & `src/auto_bootstrap.py`:** 3-Tier adaptive hardware runtime for mid-range laptops, 12GB?24GB workstations, and multi-GPU servers.
+
+---
+
+## ? Support & Contact
+
+* **Brazil (Pix):** `f78e8393-3aa6-44e1-a6a8-800b90468755`
+* **Contact / AI Engineering & Automation:** `darlanmartine@gmail.com`
+
+## ?? License
+
+**MIT License** ? Free for personal and commercial use.
