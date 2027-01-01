@@ -7,3 +7,12 @@ release/
 proxy.log
 proxy_err.log
 .last_undo.json
+
+models/
+*.gguf
+.venv/
+venv/
+dist/
+build/
+__pycache__/
+*.pyc

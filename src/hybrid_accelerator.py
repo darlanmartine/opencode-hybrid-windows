@@ -43,6 +43,9 @@ class HybridNetworkAccelerator:
         nl = chr(10)
         for msg in messages:
             raw = msg.get("content", "")
+            if isinstance(raw, list):
+                raw = " ".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in raw)
+            raw = str(raw)
             lines = [line.rstrip() for line in raw.splitlines()]
             joined = nl.join(lines)
             while (nl * 3) in joined:

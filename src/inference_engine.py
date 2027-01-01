@@ -286,6 +286,15 @@ class StrataInferenceEngine:
         tools: Optional[List[Dict[str, Any]]] = None,
         tool_choice: Optional[Any] = None,
     ) -> Dict[str, Any]:
+        norm_msgs = []
+        for _m in messages:
+            _val = _m.get("content", "")
+            if isinstance(_val, list):
+                _val = " ".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in _val)
+            elif _val is None:
+                _val = ""
+            norm_msgs.append({**_m, "content": str(_val)})
+        messages = norm_msgs
         tool_calls = None
         t_start = time.perf_counter()
         if profile:
@@ -320,7 +329,7 @@ class StrataInferenceEngine:
         if self._llm is not None:
             opt_msgs = [dict(m) for m in messages]
             if opt_msgs and opt_msgs[-1].get("role") == "user" and "/no_think" not in opt_msgs[-1].get("content", ""):
-                opt_msgs[-1]["content"] = opt_msgs[-1]["content"].rstrip() + " /no_think"
+                _c = opt_msgs[-1]["content"]; _c = " ".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in _c) if isinstance(_c, list) else str(_c); opt_msgs[-1]["content"] = _c.rstrip() + " /no_think"
             kwargs: Dict[str, Any] = {
                 "messages": opt_msgs,
                 "max_tokens": effective_tokens,
