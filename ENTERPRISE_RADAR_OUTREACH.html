@@ -1,58 +1,72 @@
-﻿<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><title>Strata v2.0 — Executive Engineering Outreach Kit</title>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><title>Strata Sovereign v2.0 — Final Reviewed Outreach Kit</title>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0b0f19;color:#e2e8f0;padding:36px;margin:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0b0f19;color:#e2e8f0;padding:36px;margin:0}
   .wrap{max-width:1080px;margin:auto}
   .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:24px;margin-bottom:20px}
   h1{margin-top:0;color:#f8fafc}
   h3{margin:0 0 8px 0;color:#38bdf8}
-  pre{background:#030712;padding:16px;border-radius:8px;white-space:pre-wrap;font-size:13px;line-height:1.5;color:#cbd5e1;border:1px solid #1e293b}
+  pre{background:#030712;padding:16px;border-radius:8px;white-space:pre-wrap;font-size:13px;line-height:1.55;color:#cbd5e1;border:1px solid #1e293b}
   .btn{display:inline-block;background:#0284c7;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px;margin-right:10px}
   .btn-green{background:#059669}
   .btn-purple{background:#7c3aed}
 </style></head><body><div class="wrap">
-  <h1>Strata Sovereign v2.0 — High-Impact Engineering Outreach Kit</h1>
-  <p style="color:#94a3b8">Includes your full architectural thesis (Local-First RX 6750 XT), methodology, benchmark comparison (2.91ms–5.63ms vs 80ms–1,200ms), and direct links to <code>darlanmartine/opencode-hybrid-windows</code>. Attach <code>assets\adversarial_v2_benchmark.png</code> when posting.</p>
+  <h1>Strata Sovereign v2.0 — Final Reviewed Outreach Kit</h1>
+  <p style="color:#94a3b8">All URLs verified, respectful engineering tone applied, and 3 benchmark charts ready in <code>assets\</code> (attach <code>market_latency_comparison.png</code> when posting).</p>
 
   <div class="card">
-    <h3>1. LinkedIn / X Flagship Technical Post (English — Global AI Leadership &amp; Recruiters)</h3>
-    <pre id="m0">Why route sensitive enterprise prompts to 200ms+ cloud proxies when a consumer GPU can enforce deterministic Zero-Trust security in under 6 milliseconds?
+    <h3>1. Flagship Direct Outreach Message (LinkedIn / X / Engineering Leaders)</h3>
+    <pre id="m0">Respect to the engineering teams at NVIDIA, Protect AI, Meta, Portkey, and the MCP community whose benchmarks inspired this work. 
 
-I just released Strata Sovereign v2.0 (open-source), built local-first on a Ryzen 5 5500X3D + RX 6750 XT (12GB) to solve three bottlenecks in production AI agents:
-1. Latency: 2.91 ms – 5.63 ms deterministic inspection (vs. ~80–1,200 ms for neural judges like Llama Guard / NeMo Guardrails).
-2. Sovereign Zero-Egress: Runtime TCP socket trapping + 0.1 ms LGPD/PII redaction with Ed25519 receipts proving 0 bytes left the host.
-3. MCP &amp; Agent Defense (8/8 Attacks Blocked): Bidirectional JSON-RPC MCP Firewall + temporal Witness Passports + Best-of-N AST/Sandbox code verification (3/3 — 100%).
+As an independent AI Systems Engineer in Brazil, I built Strata Sovereign v2.0 (open-source) to explore how a local-first deterministic layer on consumer GPU hardware (RX 6750 XT) can complement neural guardrails:
 
-Full whitepaper, reproducible benchmarks &amp; code:
-https://github.com</pre>
-    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('m0').innerText);this.innerText='Copied!'">Copy Flagship Post</button>
+• 2.91 ms – 5.63 ms deterministic MCP JSON-RPC firewall &amp; runtime Zero-Egress socket lock (8/8 adversarial attacks blocked)
+• Hardware-backed Ed25519 + SHA-256 Merkle proofs verifiable offline in any browser
+• Best-of-N parallel GPU sampling + AST/Sandbox execution verification (3/3 — 100%)
+
+My goal is to contribute to high-impact AI infrastructure and earn the opportunity to build large-scale systems alongside world-class engineering teams. Would welcome any technical feedback on the architecture and benchmarks:
+
+Whitepaper &amp; Benchmarks: https://github.com/darlanmartine/opencode-hybrid-windows/blob/main/STRATA_V2_WHITEPAPER.md
+Release v2.0.0-sovereign: https://github.com/darlanmartine/opencode-hybrid-windows/releases/tag/v2.0.0-sovereign</pre>
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('m0').innerText);this.innerText='Copied!'">Copy Flagship Message</button>
     <a class="btn btn-purple" href="https://linkedin.com" target="_blank">Open LinkedIn</a>
   </div>
 
   <div class="card">
-    <h3>2. Protect AI / LLM Guard Engineering Community (Complementary Deterministic Layer)</h3>
-    <pre id="m1">Hi team — Sharing an open-source benchmark for a local-first deterministic security layer (Strata Sovereign v2.0) designed to pair with neural classifiers like LLM Guard. While ONNX/NER classifiers handle semantic intent (~40–180 ms), Strata enforces sub-6ms symbolic invariants on the host: JSON-RPC MCP tool-poisoning defense (5.63 ms), runtime socket Zero-Egress traps (2.91 ms), and offline-verifiable Ed25519 + SHA-256 Merkle receipts (8/8 adversarial vectors blocked).
+    <h3>2. Protect AI / LLM Guard Engineering Discussions</h3>
+    <pre id="m1">Respect to the Protect AI team for LLM Guard — your work set the standard for open-source prompt/output scanning.
 
-Whitepaper &amp; reproducible benchmark suite: https://github.com</pre>
+As an independent AI Systems Engineer in Brazil, I built Strata Sovereign v2.0 (open-source) as a complementary local-first deterministic layer designed to run in front of neural/ONNX classifiers:
+• 2.91 ms – 5.63 ms deterministic MCP JSON-RPC firewall &amp; runtime TCP socket Zero-Egress lock (8/8 adversarial vectors blocked)
+• Hardware-backed Ed25519 + SHA-256 Merkle proofs verifiable offline in any browser
+
+My goal is to contribute meaningful engineering to the AI safety ecosystem and collaborate on large-scale infrastructure alongside world-class teams. Would love your technical feedback on the architecture and benchmarks:
+Whitepaper &amp; Benchmarks: https://github.com/darlanmartine/opencode-hybrid-windows/blob/main/STRATA_V2_WHITEPAPER.md</pre>
     <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('m1').innerText);this.innerText='Copied!'">Copy Message</button>
-    <a class="btn btn-green" href="https://github.com" target="_blank">Open LLM Guard Discussions</a>
+    <a class="btn btn-green" href="https://github.com/protectai/llm-guard/discussions" target="_blank">Open LLM Guard Discussions</a>
   </div>
 
   <div class="card">
-    <h3>3. NVIDIA NeMo Guardrails &amp; Edge AI Infrastructure Engineers</h3>
-    <pre id="m2">Sharing reproducible local-first benchmarks from Strata Sovereign v2.0 running on consumer 12GB GPU hardware: instead of adding ~250–1,200 ms neural judge turns for structural invariants, we combined Best-of-N AST/Sandbox execution verification (3/3 pass) with a 2.91 ms socket-level Zero-Egress trap and hardware-backed Ed25519 Merkle proofs.
+    <h3>3. NVIDIA NeMo Guardrails Engineering Discussions</h3>
+    <pre id="m2">Respect to the NVIDIA NeMo Guardrails team — your programmable rails inspired this local-first edge experiment.
 
-Architecture &amp; comparison table: https://github.com</pre>
+Built Strata Sovereign v2.0 (open-source) on a consumer Ryzen 5 5500X3D + RX 6750 XT (12GB) to explore pairing sub-6ms symbolic invariants (AST + runtime Zero-Egress socket trap + Ed25519 receipts) alongside neural dialog guardrails, achieving 8/8 adversarial blocks (2.91–5.63 ms) and 3/3 verified sandbox code tasks.
+
+Looking to contribute to high-impact AI infrastructure and earn the opportunity to build large-scale systems alongside leading engineering teams. Would value your feedback:
+Whitepaper &amp; Benchmarks: https://github.com/darlanmartine/opencode-hybrid-windows/blob/main/STRATA_V2_WHITEPAPER.md</pre>
     <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('m2').innerText);this.innerText='Copied!'">Copy Message</button>
-    <a class="btn btn-green" href="https://github.com" target="_blank">Open NeMo Guardrails Discussions</a>
+    <a class="btn btn-green" href="https://github.com/NVIDIA-NeMo/Guardrails/discussions" target="_blank">Open NeMo Guardrails Discussions</a>
   </div>
 
   <div class="card">
-    <h3>4. Model Context Protocol (MCP) &amp; AI Gateway Ecosystem</h3>
-    <pre id="m3">Built an open-source Zero-Trust stdio/JSON-RPC MCP Firewall + Temporal Witness Notary (Strata Sovereign v2.0) to mitigate MCP tool poisoning, credential theft, and Indirect Prompt Injection in 0.67 ms – 5.63 ms — emitting offline-verifiable Ed25519 receipts without sending payloads to external proxies.
+    <h3>4. Model Context Protocol (MCP) Community Discussions</h3>
+    <pre id="m3">Respect to the MCP maintainers and community building the standard for agentic tool integration.
 
-Benchmark &amp; implementation: https://github.com</pre>
+I open-sourced Strata Sovereign v2.0 — a local-first Zero-Trust stdio/JSON-RPC MCP Firewall + Temporal Witness Notary that blocks MCP tool poisoning, credential exfiltration, and Indirect Prompt Injection in 0.67 ms – 5.63 ms while sealing offline-verifiable Ed25519 Merkle proofs (8/8 attacks blocked).
+
+My goal is to contribute to open AI infrastructure and build large-scale systems alongside world-class teams. Would welcome feedback from the MCP community:
+Whitepaper &amp; Benchmarks: https://github.com/darlanmartine/opencode-hybrid-windows/blob/main/STRATA_V2_WHITEPAPER.md</pre>
     <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('m3').innerText);this.innerText='Copied!'">Copy Message</button>
-    <a class="btn btn-green" href="https://github.com" target="_blank">Open MCP Discussions</a>
+    <a class="btn btn-green" href="https://github.com/orgs/modelcontextprotocol/discussions" target="_blank">Open MCP Discussions</a>
   </div>
 </div></body></html>
