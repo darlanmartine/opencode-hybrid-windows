@@ -4,6 +4,8 @@
 
 > **New in `v2.0.0-sovereign`:** Local-first **MCP JSON-RPC Firewall (`0.67?5.63 ms`)**, runtime **Zero-Egress TCP Socket Trap (`2.91 ms`)**, **Agent Witness Notary (`3.33 ms`)**, and **Best-of-N Sandbox Code Reasoner (`3/3 ? 100%`)** with hardware-backed **Ed25519 + SHA-256 Merkle proofs**. Read the full [Technical Whitepaper & Benchmarks](./STRATA_V2_WHITEPAPER.md).
 
+> **1-Click MCP Firewall Setup (`v2.1`):** Run `strata-v2 install-mcp --client all` to auto-configure **Claude Desktop**, **Cursor**, and **OpenCode** with automatic backups.
+
 
 ![Market Latency Comparison](./assets/market_latency_comparison.png)
 ![Adversarial Defense Benchmark](./assets/adversarial_v2_benchmark.png)
