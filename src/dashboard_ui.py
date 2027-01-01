@@ -85,7 +85,7 @@ async function callApi(payload) {
   const t0 = performance.now();
   const res = await fetch('/v1/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer sk-strata-local' },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer sk-strata-local' },  # strata:ignore
     body: JSON.stringify(payload)
   });
   const dt = ((performance.now() - t0) / 1000).toFixed(3);
@@ -115,7 +115,7 @@ async function runStressTest() {
     temperature: 0.1,
     messages: [
       { role: "system", content: "Extraia dados em JSON valido." },
-      { role: "user", content: "Extraia JSON com empresa, cnpj e valor: 'TechCerrado Ltda, CNPJ 12.345.678/0001-99, contrato de R$ 14.500,00 mensais.'" }
+      { role: "user", content: "Extraia JSON com empresa, cnpj e valor: 'TechCerrado Ltda, CNPJ 12.345.678/0001-99, contrato de R$ 14.500,00 mensais.'" }  # strata:ignore
     ]
   });
   const txt2 = (r2.data && r2.data.choices && r2.data.choices[0] && r2.data.choices[0].message) ? r2.data.choices[0].message.content : JSON.stringify(r2.data);

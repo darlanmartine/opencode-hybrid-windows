@@ -16,3 +16,6 @@ dist/
 build/
 __pycache__/
 *.pyc
+.strata_vault/
+strata_compliance.proof.json
+b2b_compliance_dossier.html

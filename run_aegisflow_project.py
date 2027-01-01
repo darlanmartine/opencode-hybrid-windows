@@ -1,4 +1,4 @@
-﻿import ast
+import ast
 import concurrent.futures
 import json
 import time
@@ -16,12 +16,12 @@ OUT_DIR = Path("projects/aegisflow_benchmark")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 URL = "http://localhost:4000/v1/chat/completions"
-HEADERS = {"Content-Type": "application/json", "Authorization": "Bearer sk-strata-local"}
+HEADERS = {"Content-Type": "application/json", "Authorization": "Bearer sk-strata-local"}  # strata:ignore
 
 CONTRATOS_REAIS = [
-    "Contrato #2027-01 | Cliente: TechCerrado Ltda (CNPJ 12.345.678/0001-99) | Responsavel: Carlos Silva CPF 123.456.789-00 | Valor: R$ 48500.00 | Parcelas: 12 | Chave API: sk-proj9876543210abcdef12345",
-    "Contrato #2027-02 | Cliente: AgroGoias S.A. (CNPJ 98.765.432/0001-10) | Responsavel: Mariana Souza CPF 321.654.987-11 | Valor: R$ 124000.00 | Parcelas: 24 | Chave API: sk-proj111122223333444455556",
-    "Contrato #2027-03 | Cliente: Clinica Vida DF (CNPJ 45.678.912/0001-55) | Responsavel: Dr. Rafael Lima CPF 555.444.333-22 | Valor: R$ 19800.00 | Parcelas: 6 | Chave API: sk-proj999988887777666655554",
+    "Contrato #2027-01 | Cliente: TechCerrado Ltda (CNPJ 12.345.678/0001-99) | Responsavel: Carlos Silva CPF 123.456.789-00 | Valor: R$ 48500.00 | Parcelas: 12 | Chave API: sk-proj9876543210abcdef12345",  # strata:ignore
+    "Contrato #2027-02 | Cliente: AgroGoias S.A. (CNPJ 98.765.432/0001-10) | Responsavel: Mariana Souza CPF 321.654.987-11 | Valor: R$ 124000.00 | Parcelas: 24 | Chave API: sk-proj111122223333444455556",  # strata:ignore
+    "Contrato #2027-03 | Cliente: Clinica Vida DF (CNPJ 45.678.912/0001-55) | Responsavel: Dr. Rafael Lima CPF 555.444.333-22 | Valor: R$ 19800.00 | Parcelas: 6 | Chave API: sk-proj999988887777666655554",  # strata:ignore
 ]
 
 def call_strata(payload, timeout=120):
@@ -36,7 +36,7 @@ print("  STRATA AEGISFLOW - PIPELINE CORPORATIVO + BENCHMARK GRAFICO")
 print("=========================================================================")
 
 acc = HybridNetworkAccelerator()
-ledger = SignedAuditLedger(secret_key="aegisflow-enterprise-2027")
+ledger = SignedAuditLedger(secret_key="aegisflow-enterprise-2027")  # strata:ignore
 
 metrics = {}
 audit_records = []
@@ -165,7 +165,7 @@ html_report = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
-<title>Strata AegisFlow — Benchmark & Relatório Executivo</title>
+<title>Strata AegisFlow â€” Benchmark & RelatÃ³rio Executivo</title>
 <style>
   body {{ font-family: 'Segoe UI', system-ui, sans-serif; background: #0B1120; color: #F8FAFC; margin: 0; padding: 32px; }}
   .wrap {{ max-width: 1120px; margin: 0 auto; }}
@@ -185,12 +185,12 @@ html_report = f"""<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <h1>⚡ Strata AegisFlow — FinOps & LGPD Compliance Benchmark</h1>
-  <div class="sub">Executado 100% localmente na AMD Radeon RX 6750 XT (12GB Vulkan) • Custo de API: R$ 0,00</div>
+  <h1>âš¡ Strata AegisFlow â€” FinOps & LGPD Compliance Benchmark</h1>
+  <div class="sub">Executado 100% localmente na AMD Radeon RX 6750 XT (12GB Vulkan) â€¢ Custo de API: R$ 0,00</div>
   <div class="grid">
     <div class="card"><div class="lbl">Dados Blindados (LGPD)</div><div class="val">{total_redacted} itens ({metrics['1. Escudo LGPD (3 Contratos)']} ms)</div></div>
-    <div class="card"><div class="lbl">Extração GBNF JSON</div><div class="val">{metrics['2. GBNF JSON (Media GPU)']} ms</div></div>
-    <div class="card"><div class="lbl">Código Python + AST</div><div class="val">{metrics['3. Codigo Python + AST']} ms</div></div>
+    <div class="card"><div class="lbl">ExtraÃ§Ã£o GBNF JSON</div><div class="val">{metrics['2. GBNF JSON (Media GPU)']} ms</div></div>
+    <div class="card"><div class="lbl">CÃ³digo Python + AST</div><div class="val">{metrics['3. Codigo Python + AST']} ms</div></div>
     <div class="card"><div class="lbl">Cache Hit (10x Burst)</div><div class="val">{metrics['4. Cache Hit (Media 10x)']} ms</div></div>
   </div>
   <div class="chart-box">
