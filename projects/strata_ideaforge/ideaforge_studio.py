@@ -209,20 +209,21 @@ async function buildIdea() {
   const btn = document.getElementById('btnRun');
   const st = document.getElementById('status');
   const idea = document.getElementById('idea').value.trim();
-  if (!idea) return;
+  if (!idea) { st.textContent = 'Digite uma ideia acima antes de clicar.'; return; }
   btn.disabled = true;
-  st.textContent = "Executando Loop Recursivo V1 -> Auto-Critica -> V2 + Teste Sandbox na GPU...";
+  st.textContent = 'Executando Loop Recursivo V1 -> Auto-Critica -> V2 + Teste Sandbox na GPU...';
   try {
     const r = await fetch('/api/forge', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({idea}) });
-    const d = await r.json(); if (!r.ok || d.error) { st.textContent = 'Erro: ' + (d.error || r.status); btn.disabled = false; return; }
+    const d = await r.json();
+    if (!r.ok || d.error) { st.textContent = 'Erro: ' + (d.error || r.status); btn.disabled = false; return; }
     document.getElementById('resGrid').style.display = 'grid';
     document.getElementById('bpOut').textContent = JSON.stringify(d.blueprint, null, 2);
     document.getElementById('critOut').textContent = d.critique;
-    document.getElementById('codeOut').textContent = "# Salvo em: " + d.prototype_file + " | Status: " + d.sandbox_status + "\n\n" + d.prototype_code;
+    document.getElementById('codeOut').textContent = '# Salvo em: ' + d.prototype_file + ' | Status: ' + d.sandbox_status + String.fromCharCode(10, 10) + d.prototype_code;
     document.getElementById('gtmOut').textContent = d.go_to_market;
-    st.textContent = "Concluido em " + d.timings_ms.total + " ms | " + d.sandbox_status + " | HMAC: " + d.signature.slice(0, 22) + "...";
+    st.textContent = 'Concluido em ' + d.timings_ms.total + ' ms | ' + d.sandbox_status + ' | HMAC: ' + d.signature.slice(0, 22) + '...';
   } catch (e) {
-    st.textContent = "Erro: " + e;
+    st.textContent = 'Erro de conexao: ' + e;
   }
   btn.disabled = false;
 }
