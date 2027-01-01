@@ -86,7 +86,7 @@ MAX_CACHE = 256
 
 STATS = {
     "version": "5.0.2",
-    "route_mode": "AUTO",
+    "route_mode": "LOCAL_ONLY",
     "local_profile": "MICRO_IA_RAPIDA",
     "local_model": LOCAL_MODEL,
     "api_key": os.environ.get("OPENROUTER_API_KEY", ""),
@@ -151,6 +151,11 @@ def sanitize_deepseek_payload(payload, model_name):
         out["tool_choice"] = payload["tool_choice"]
     return out
 
+from src.inference_engine import StrataInferenceEngine
+from src.dashboard_ui import DASHBOARD_HTML
+from src.neuro_guardrails import check_shell_safety, validate_structured_blocks, classify_route_complexity
+NATIVE_ENGINE = StrataInferenceEngine(profile='125B_COMPRIMIDO')
+
 class HybridHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -165,7 +170,19 @@ class HybridHandler(BaseHTTPRequestHandler):
                 s["has_key"] = bool(STATS["api_key"] or os.environ.get("OPENROUTER_API_KEY"))
                 body = json.dumps(s).encode("utf-8")
             return self._reply(200, body)
-        self._reply(200, b"OpenCode Neuro-Symbolic Hybrid Proxy v5.0.2 ONLINE")
+        if self.path.rstrip("/") == "/dashboard":
+            body = DASHBOARD_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.endswith("/telemetry"):
+            with STATE_LOCK:
+                NATIVE_ENGINE.profile = STATS.get("local_profile", "125B_COMPRIMIDO")
+            return self._reply(200, json.dumps(NATIVE_ENGINE.telemetry(), ensure_ascii=False).encode("utf-8"))
+        self._reply(200, b"OpenCode Neuro-Symbolic Hybrid Proxy v6.0.0 + Strata Native Engine ONLINE")
 
     def do_POST(self):
         if self.path.endswith("/config"):
@@ -224,10 +241,21 @@ class HybridHandler(BaseHTTPRequestHandler):
         user_key = auth if auth not in ("", "strata", "ollama", "local") else saved_key
         local_budget = 120 if "125B" in prof else 512
 
-        if mode in ("LOCAL_ONLY", "FORCE_LOCAL") and (strata_up or ollama_up):
-            target = STRATA_URL if strata_up else OLLAMA_URL
-            lp = {**payload, "model": local_model, "max_tokens": min(payload.get("max_tokens", local_budget), local_budget)}
-            if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC LOCAL", len(full_text), True): return
+        is_safe, safety_msg = check_shell_safety(last_user)
+        if not is_safe:
+            with STATE_LOCK:
+                STATS["symbolic_status"] = safety_msg
+            err = json.dumps({"error": {"message": safety_msg}}, ensure_ascii=False).encode("utf-8")
+            return self._reply(403, err)
+        if mode in ("AUTO", "HYBRID_AUTO") and not os.environ.get("OPENROUTER_API_KEY"):
+            mode = "LOCAL_ONLY"
+        want_json = (isinstance(payload.get("response_format"), dict) and payload["response_format"].get("type") == "json_object") or ("json" in last_user.lower())
+        if mode in ("LOCAL_ONLY", "FORCE_LOCAL"):
+            if strata_up or ollama_up:
+                target = STRATA_URL if strata_up else OLLAMA_URL
+                lp = {**payload, "model": local_model, "max_tokens": min(payload.get("max_tokens", local_budget), local_budget)}
+                if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC LOCAL (125B)", len(full_text), True): return
+            return self._reply_native_engine(clean_msgs, local_budget, want_json, prof, is_stream, cache_key, t0, len(full_text))
 
         last_err = "Start Strata (8080) or check OpenRouter API Key."
         if user_key:
@@ -236,7 +264,7 @@ class HybridHandler(BaseHTTPRequestHandler):
                 ok, err_msg = self._try_forward_detail(CLOUD_URL, cp, user_key, is_stream, cache_key, t0, f"CLOUD ({m_cloud.split('/')[-1][:14]})", len(full_text), False)
                 if ok: return
                 if "400" in err_msg:
-                    last_u = next((str(m.get("content", "")) for m in reversed(cp["messages"]) if m.get("role") == "user" and m.get("content")), "Continue"); flat = [{"role": "system", "content": "You are an expert coding assistant."}] + [{"role": ("user" if m.get("role") in ("tool", "system", "developer") else m.get("role", "user")), "content": str(m.get("content", ""))[:3000]} for m in cp["messages"][-6:] if m.get("content")] + [{"role": "user", "content": f"USER TASK: {last_u}"}]
+                    last_u = next((str(m.get("content", ""))[-1500:] for m in reversed(cp["messages"]) if m.get("role") == "user" and m.get("content")), "Continue"); flat = [{"role": "system", "content": "You are an expert coding assistant."}] + [{"role": ("user" if m.get("role") in ("tool", "system", "developer") else m.get("role", "user")), "content": str(m.get("content", ""))[:3000]} for m in cp["messages"][-6:] if m.get("content")] + [{"role": "user", "content": f"USER TASK: {last_u}"}]
                     ok2, err_msg = self._try_forward_detail(CLOUD_URL, {**cp, "messages": flat}, user_key, is_stream, cache_key, t0, "DEEPSEEK RECOVERED", len(full_text), False)
                     if ok2: return
                 last_err = f"{m_cloud}: {err_msg}"
@@ -246,8 +274,44 @@ class HybridHandler(BaseHTTPRequestHandler):
             lp = {**payload, "model": local_model, "max_tokens": local_budget}
             if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC FAILOVER", len(full_text), True): return
 
-        err = json.dumps({"error": {"message": f"Cloud fallback exhausted ({last_err})"}}).encode("utf-8")
-        return self._reply(503, err)
+        return self._reply_native_engine(clean_msgs, local_budget, want_json, prof, is_stream, cache_key, t0, len(full_text))
+
+
+    def _reply_native_engine(self, msgs, budget, want_json, prof, is_stream, cache_key, t0, text_len):
+        res = NATIVE_ENGINE.generate(msgs, max_tokens=budget, json_mode=want_json, profile=prof)
+        ms = max(1, int((time.time() - t0) * 1000))
+        with STATE_LOCK:
+            STATS["avg_ms"] = ms
+            STATS["tokens_saved"] += max(1, text_len // 4)
+            STATS["last_route"] = f"NATIVE 125B ({res['source']} · {res['total_ms']}ms)"
+        oai_resp = {
+            "id": f"chatcmpl-strata-{int(time.time())}",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": res["model"],
+            "choices": [{
+                "index": 0,
+                "message": {"role": "assistant", "content": res["text"]},
+                "finish_reason": "stop",
+            }],
+            "usage": {
+                "prompt_tokens": max(1, text_len // 4),
+                "completion_tokens": res["tokens_generated"],
+                "total_tokens": max(1, text_len // 4) + res["tokens_generated"],
+            },
+            "strata_telemetry": res,
+        }
+        raw = json.dumps(oai_resp, ensure_ascii=False).encode("utf-8")
+        if not is_stream:
+            CACHE[cache_key] = raw
+            return self._reply(200, raw)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        chunk = {"id": oai_resp["id"], "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": res["text"]}, "finish_reason": "stop"}]}
+        self.wfile.write(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\ndata: [DONE]\n\n".encode("utf-8"))
+        self.wfile.flush()
 
     def _try_forward(self, url, payload, key, is_stream, cache_key, t0, label, text_len, is_local):
         ok, _ = self._try_forward_detail(url, payload, key, is_stream, cache_key, t0, label, text_len, is_local)
