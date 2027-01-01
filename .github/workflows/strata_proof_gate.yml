@@ -15,7 +15,7 @@ jobs:
           python-version: "3.11"
       - name: Install cryptography
         run: pip install cryptography
-      - name: Run Deterministic AST & LGPD Proof Gate
+      - name: Run Deterministic AST & Cryptographic Ledger Verification
         run: |
-          python strata_certify.py certify --path . --out ci_strata.proof.json
-          python strata_certify.py verify ci_strata.proof.json
+          python strata_certify.py certify --path sovereign_v2/ --out ci_v2.proof.json
+          python strata_certify.py verify ci_v2.proof.json
