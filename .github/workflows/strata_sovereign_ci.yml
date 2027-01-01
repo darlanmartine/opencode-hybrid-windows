@@ -1,4 +1,4 @@
-name: CI - Neuro-Symbolic Unit Tests
+name: Strata Sovereign v2.0 CI Tests
 on:
   push:
     branches: [ main ]
@@ -6,16 +6,16 @@ on:
     branches: [ main ]
 
 jobs:
-  unit-tests:
+  sovereign-ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
-        run: pip install cryptography pytest
-      - name: Run Sovereign v2.0 & Crypto Deterministic Tests
+      - name: Install cryptography
+        run: pip install cryptography
+      - name: Run Deterministic Crypto & Sovereign v2.0 Suite
         run: |
           python -c "from strata_crypto_engine import StrataTrustEngine; e=StrataTrustEngine(); r=e.certify_event('CI-TEST','in','out','AST_PASS',0,persist=False); ok,m=StrataTrustEngine.verify_receipt(r); assert ok, m; print('CRYPTO_OK:', m)"
           python sovereign_v2/strata_mcp_firewall.py
