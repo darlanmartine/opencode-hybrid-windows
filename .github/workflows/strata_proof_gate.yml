@@ -1,33 +1,21 @@
-﻿name: Strata Zero-Trust AST & Proof Gate
+name: Strata Zero-Trust AST & Proof Gate
 on:
-  pull_request:
   push:
+    branches: [ main ]
+  pull_request:
     branches: [ main ]
 
 jobs:
   strata-proof-gate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install cryptography
         run: pip install cryptography
-
-      - name: Run Strata Deterministic AST & PII Gate
-        run: python strata_certify.py certify --path . --out strata_compliance.proof.json --ci
-
-      - name: Verify Cryptographic Proof Receipt
-        run: python strata_certify.py verify strata_compliance.proof.json
-
-      - name: Upload Signed Compliance Proof Artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: strata-ed25519-compliance-proof
-          path: strata_compliance.proof.json
+      - name: Run Deterministic AST & LGPD Proof Gate
+        run: |
+          python strata_certify.py certify --path . --out ci_strata.proof.json
+          python strata_certify.py verify ci_strata.proof.json

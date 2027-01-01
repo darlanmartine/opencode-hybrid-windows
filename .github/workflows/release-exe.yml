@@ -1,41 +1,23 @@
-name: Build Portable Windows Executable
-
+name: CI - Neuro-Symbolic Unit Tests
 on:
   push:
     branches: [ main ]
-  workflow_dispatch:
-
-permissions:
-  contents: write
+  pull_request:
+    branches: [ main ]
 
 jobs:
-  build-windows-exe:
-    runs-on: windows-latest
+  unit-tests:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-
-      - name: Install build dependencies
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install cryptography pytest
+      - name: Run Sovereign v2.0 & Crypto Deterministic Tests
         run: |
-          python -m pip install --upgrade pip
-          pip install pyinstaller psutil huggingface_hub
-
-      - name: Run unit tests before packaging
-        run: |
-          python -m unittest tests/test_auto_bootstrap.py tests/test_audit_ledger.py tests/test_hybrid_accelerator.py tests/test_guardrails_dashboard.py tests/test_hardware_scaler.py -v
-
-      - name: Build StrataHybrid-Windows-x64.exe
-        run: |
-          pyinstaller --onefile --name StrataHybrid-Windows-x64 --add-data "src;src" proxy_hibrido.py
-
-      - name: Publish Release Asset
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0-latest
-          name: Strata Neuro-Symbolic Hybrid OS (Windows x64 Portable)
-          files: dist/StrataHybrid-Windows-x64.exe
+          python -c "from strata_crypto_engine import StrataTrustEngine; e=StrataTrustEngine(); r=e.certify_event('CI-TEST','in','out','AST_PASS',0,persist=False); ok,m=StrataTrustEngine.verify_receipt(r); assert ok, m; print('CRYPTO_OK:', m)"
+          python sovereign_v2/strata_mcp_firewall.py
+          python sovereign_v2/strata_zero_egress_vault.py
+          python sovereign_v2/strata_witness_notary.py

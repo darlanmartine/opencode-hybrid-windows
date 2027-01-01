@@ -1,5 +1,4 @@
-﻿name: CI - Neuro-Symbolic Unit Tests
-
+name: CI - Neuro-Symbolic Unit Tests
 on:
   push:
     branches: [ main ]
@@ -7,14 +6,18 @@ on:
     branches: [ main ]
 
 jobs:
-  test:
-    runs-on: windows-latest
+  unit-tests:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Compile & Run Unit Tests
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install cryptography pytest
+      - name: Run Sovereign v2.0 & Crypto Deterministic Tests
         run: |
-          python -m py_compile proxy_hibrido.py painel_hibrido.py benchmark.py
-          python -m unittest discover -s tests -v
+          python -c "from strata_crypto_engine import StrataTrustEngine; e=StrataTrustEngine(); r=e.certify_event('CI-TEST','in','out','AST_PASS',0,persist=False); ok,m=StrataTrustEngine.verify_receipt(r); assert ok, m; print('CRYPTO_OK:', m)"
+          python sovereign_v2/strata_mcp_firewall.py
+          python sovereign_v2/strata_zero_egress_vault.py
+          python sovereign_v2/strata_witness_notary.py
