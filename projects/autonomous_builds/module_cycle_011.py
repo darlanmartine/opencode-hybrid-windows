@@ -1,19 +1,45 @@
 # Auto-built by Strata Autonomous Daemon | Cycle #11
-class ROICalculatorB2B:
-    def __init__(self, initial_investment, monthly_savings, monthly_cost):
-        self.initial_investment = initial_investment
-        self.monthly_savings = monthly_savings
-        self.monthly_cost = monthly_cost
+import sqlite3
+from contextlib import contextmanager
 
-    def calculate_monthly_economy(self):
-        return self.monthly_savings - self.monthly_cost
+class WebhookEventStore:
+    def __init__(self):
+        self.conn = sqlite3.connect(':memory:')
+        self.create_table()
 
-    def calculate_payback_period(self):
-        if self.monthly_savings <= self.monthly_cost:
-            return None
-        return self.initial_investment / self.calculate_monthly_economy()
+    def create_table(self):
+        self.conn.execute('''
+            CREATE TABLE IF NOT EXISTS events (
+                event_id TEXT PRIMARY KEY,
+                data TEXT NOT NULL
+            )
+        ''')
+
+    @contextmanager
+    def cursor(self):
+        cursor = self.conn.cursor()
+        try:
+            yield cursor
+        finally:
+            cursor.close()
+
+    def add_event(self, event_id, data):
+        with self.cursor() as cursor:
+            cursor.execute('''
+                INSERT OR IGNORE INTO events (event_id, data)
+                VALUES (?, ?)
+            ''', (event_id, data))
+
+    def get_event(self, event_id):
+        with self.cursor() as cursor:
+            cursor.execute('SELECT data FROM events WHERE event_id = ?', (event_id,))
+            result = cursor.fetchone()
+            return result[0] if result else None
 
 if __name__ == "__main__":
-    calculator = ROICalculatorB2B(10000, 1500, 500)
-    assert calculator.calculate_monthly_economy() == 1000
-    assert calculator.calculate_payback_period() == 10.0
+    store = WebhookEventStore()
+    store.add_event('123', 'Event 1')
+    store.add_event('123', 'Event 1 (duplicate)')
+    assert store.get_event('123') == 'Event 1'
+    store.add_event('456', 'Event 2')
+    assert store.get_event('456') == 'Event 2'
