@@ -152,6 +152,9 @@ def sanitize_deepseek_payload(payload, model_name):
     return out
 
 from src.inference_engine import StrataInferenceEngine
+from src.hybrid_accelerator import HybridNetworkAccelerator
+
+NET_ACCEL = HybridNetworkAccelerator()
 from src.dashboard_ui import DASHBOARD_HTML
 from src.neuro_guardrails import check_shell_safety, validate_structured_blocks, classify_route_complexity
 NATIVE_ENGINE = StrataInferenceEngine(profile='125B_COMPRIMIDO')
@@ -255,7 +258,7 @@ class HybridHandler(BaseHTTPRequestHandler):
                 target = STRATA_URL if strata_up else OLLAMA_URL
                 lp = {**payload, "model": local_model, "max_tokens": min(payload.get("max_tokens", local_budget), local_budget)}
                 if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC LOCAL (125B)", len(full_text), True): return
-            return self._reply_native_engine(clean_msgs, local_budget, want_json, prof, is_stream, cache_key, t0, len(full_text))
+            return self._reply_native_engine(clean_msgs, local_budget, want_json, prof, is_stream, cache_key, t0, len(full_text), tools=payload.get('tools'), tool_choice=payload.get('tool_choice'))
 
         last_err = "Start Strata (8080) or check OpenRouter API Key."
         if user_key:
@@ -274,11 +277,28 @@ class HybridHandler(BaseHTTPRequestHandler):
             lp = {**payload, "model": local_model, "max_tokens": local_budget}
             if self._try_forward(target, lp, "strata", is_stream, cache_key, t0, "PC FAILOVER", len(full_text), True): return
 
-        return self._reply_native_engine(clean_msgs, local_budget, want_json, prof, is_stream, cache_key, t0, len(full_text))
+        return self._reply_native_engine(clean_msgs, local_budget, want_json, prof, is_stream, cache_key, t0, len(full_text), tools=payload.get('tools'), tool_choice=payload.get('tool_choice'))
 
 
-    def _reply_native_engine(self, msgs, budget, want_json, prof, is_stream, cache_key, t0, text_len):
-        res = NATIVE_ENGINE.generate(msgs, max_tokens=budget, json_mode=want_json, profile=prof)
+    def _reply_native_engine(self, msgs, budget, want_json, prof, is_stream, cache_key, t0, text_len, tools=None, tool_choice=None):
+        try:
+            return self._reply_native_engine_inner(msgs, budget, want_json, prof, is_stream, cache_key, t0, text_len, tools=tools, tool_choice=tool_choice)
+        except Exception as exc:
+            import traceback
+            traceback.print_exc()
+            err = json.dumps({"error": {"message": f"Native engine error: {exc}"}}).encode("utf-8")
+            return self._reply(500, err)
+
+    def _reply_native_engine_inner(self, msgs, budget, want_json, prof, is_stream, cache_key, t0, text_len, tools=None, tool_choice=None):
+        if tools:
+            tool_names = [t.get("function", {}).get("name") for t in tools if isinstance(t, dict)]
+            sys_hint = (
+                "You are an autonomous coding agent with file/shell tools: " + ", ".join(filter(None, tool_names)) + ". "
+                "When asked to create/edit files or run commands, you MUST invoke a tool by outputting ONLY: "
+                "<tool_call>{\"name\": \"<tool_name>\", \"arguments\": {<json_args>}}</tool_call> without prose."
+            )
+            msgs = [{"role": "system", "content": sys_hint}] + list(msgs)
+        res = NATIVE_ENGINE.generate(msgs, max_tokens=budget, json_mode=want_json, profile=prof, tools=tools, tool_choice=tool_choice)
         ms = max(1, int((time.time() - t0) * 1000))
         with STATE_LOCK:
             STATS["avg_ms"] = ms
@@ -291,7 +311,7 @@ class HybridHandler(BaseHTTPRequestHandler):
             "model": res["model"],
             "choices": [{
                 "index": 0,
-                "message": {"role": "assistant", "content": res["text"]},
+                "message": {k: v for k, v in {"role": "assistant", "content": res["text"] or None, "tool_calls": res.get("tool_calls")}.items() if v is not None or k == "role"},
                 "finish_reason": "stop",
             }],
             "usage": {
@@ -309,8 +329,20 @@ class HybridHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
-        chunk = {"id": oai_resp["id"], "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": res["text"]}, "finish_reason": "stop"}]}
-        self.wfile.write(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\ndata: [DONE]\n\n".encode("utf-8"))
+        tcalls = res.get("tool_calls")
+        if tcalls:
+            stream_tcalls = []
+            for idx, tc in enumerate(tcalls):
+                tc_copy = dict(tc)
+                tc_copy["index"] = idx
+                stream_tcalls.append(tc_copy)
+            c1 = {"id": oai_resp["id"], "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"role": "assistant", "tool_calls": stream_tcalls}, "finish_reason": None}]}
+            c2 = {"id": oai_resp["id"], "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}]}
+            payload_sse = f"data: {json.dumps(c1, ensure_ascii=False)}\n\ndata: {json.dumps(c2, ensure_ascii=False)}\n\ndata: [DONE]\n\n"
+        else:
+            chunk = {"id": oai_resp["id"], "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"role": "assistant", "content": res["text"]}, "finish_reason": "stop"}]}
+            payload_sse = f"data: {json.dumps(chunk, ensure_ascii=False)}\n\ndata: [DONE]\n\n"
+        self.wfile.write(payload_sse.encode("utf-8"))
         self.wfile.flush()
 
     def _try_forward(self, url, payload, key, is_stream, cache_key, t0, label, text_len, is_local):

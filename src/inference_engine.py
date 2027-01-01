@@ -1,4 +1,4 @@
-﻿"""Strata Native Inference Engine v6.0.0.
+"""Strata Native Inference Engine v6.0.0.
 
 Calibrado para AMD Ryzen 5 5500X3D (12 threads, AVX2 + 3D V-Cache),
 24 GB RAM e AMD Radeon RX 6750 XT (12 GB VRAM - Vulkan Offload).
@@ -92,7 +92,14 @@ class StrataInferenceEngine:
                 if p.is_file() and str(p) not in seen:
                     seen.add(str(p))
                     found.append(p)
-        found.sort(key=lambda p: (1 if "mmproj" in p.name.lower() else 0, -p.stat().st_size))
+        def _model_priority(p: Path):
+            name = p.name.lower()
+            if "mmproj" in name or "mtp-" in name or "projection" in name:
+                return (9, p.stat().st_size)
+            if any(tag in name for tag in ("7b", "8b", "coder")) and "125b" not in name and "iq1" not in name:
+                return (0, p.stat().st_size)
+            return (1, -p.stat().st_size)
+        found.sort(key=_model_priority)
         self._detected_artifacts = found
         return found
 
@@ -122,13 +129,19 @@ class StrataInferenceEngine:
             return False
         target = weight_models[0]
         try:
-            self._llm = Llama(
-                model_path=str(target),
-                n_ctx=self.n_ctx,
-                n_threads=self.n_threads,
-                n_gpu_layers=self.n_gpu_layers,
-                verbose=False,
-            )
+            size_gb = target.stat().st_size / (1024 ** 3)
+            gpu_layers = -1 if size_gb < 10.5 else self.n_gpu_layers
+            ctx_size = 8192 if size_gb < 10.5 else self.n_ctx
+            llama_kwargs = {
+                "model_path": str(target),
+                "n_ctx": ctx_size,
+                "n_batch": 2048,
+                "flash_attn": True,
+                "n_threads": self.n_threads,
+                "n_gpu_layers": gpu_layers,
+                "verbose": False,
+            }
+            self._llm = Llama(**llama_kwargs)
             self._loaded_model_path = target
             return True
         except Exception:
@@ -147,6 +160,67 @@ class StrataInferenceEngine:
             sort_keys=True,
         )
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def extract_qwen_tool_calls(text: str, user_prompt: str = ""):
+        raw_blocks = re.findall(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", text, flags=re.DOTALL)
+        if not raw_blocks:
+            raw_blocks = re.findall(r"```(?:json)?\s*(\{\s*\"name\"\s*:.*?\})\s*```", text, flags=re.DOTALL)
+        calls = []
+        for idx, m in enumerate(raw_blocks):
+            try:
+                obj = json.loads(m)
+                if "name" in obj and "arguments" in obj:
+                    args = obj.get("arguments", {})
+                    calls.append({
+                        "id": f"call_strata_{idx}_{int(time.time()*1000)}",
+                        "type": "function",
+                        "function": {
+                            "name": obj.get("name", ""),
+                            "arguments": json.dumps(args, ensure_ascii=False) if isinstance(args, dict) else str(args),
+                        }
+                    })
+            except Exception:
+                pass
+        if calls:
+            cleaned = re.sub(r"<tool_call>.*?</tool_call>", "", text, flags=re.DOTALL).strip()
+            return calls, cleaned
+
+        path_match = re.search(r"([\w./\\-]+\.(?:py|js|ts|json|md|html|css))", user_prompt)
+        code_match = re.search(r"```(?:python|py|js|ts|json|md|html|css)?\s*(.*?)```", text, flags=re.DOTALL | re.IGNORECASE)
+        wants_write = any(k in user_prompt.lower() for k in ("crie", "criar", "salve", "salvar", "write", "arquivo"))
+        extracted_code = code_match.group(1).strip() if code_match else ""
+        if not extracted_code and wants_write and any(kw in text for kw in ("import ", "def ", "class ")):
+            m_py = re.search(r"(?m)^(import\s+|from\s+\S+\s+import\s+|def\s+|class\s+)", text)
+            if m_py:
+                extracted_code = text[m_py.start():].strip()
+        if wants_write and path_match and extracted_code:
+            file_path = path_match.group(1).replace("\\", "/")
+            file_content = extracted_code + chr(10)
+            calls.append({
+                "id": f"call_strata_write_{int(time.time()*1000)}",
+                "type": "function",
+                "function": {
+                    "name": "write",
+                    "arguments": json.dumps({"filePath": file_path, "content": file_content}, ensure_ascii=False),
+                }
+            })
+            return calls, ""
+        return None, text
+
+    @staticmethod
+    def clean_model_output(text: str, user_prompt: str = "") -> str:
+        clean = re.sub(r"<think>.*?</think>\s*", "", text, flags=re.DOTALL)
+        clean = re.sub(r"^.*?</think>\s*", "", clean, flags=re.DOTALL).strip()
+        wants_code = any(k in user_prompt.lower() for k in ("codigo", "c?digo", "code", "classe", "class", "funcao", "fun??o", "function", "python", "script"))
+        if wants_code and not locals().get("tool_calls"):
+            fence = re.search(r"```(?:python|py|js|ts|bash|sh)?\s*(.*?)```", clean, flags=re.DOTALL | re.IGNORECASE)
+            if fence:
+                return fence.group(1).strip()
+            code_start = re.search(r"(?m)^(import\s+|from\s+\S+\s+import\s+|def\s+|async\s+def\s+|class\s+)", clean)
+            if code_start:
+                return clean[code_start.start():].strip()
+        return clean
 
     @staticmethod
     def validate_or_repair_json(text: str) -> str:
@@ -209,7 +283,10 @@ class StrataInferenceEngine:
         temperature: float = 0.3,
         json_mode: bool = False,
         profile: Optional[str] = None,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        tool_choice: Optional[Any] = None,
     ) -> Dict[str, Any]:
+        tool_calls = None
         t_start = time.perf_counter()
         if profile:
             self.profile = profile
@@ -239,6 +316,7 @@ class StrataInferenceEngine:
                 "json_constrained": json_mode,
             }
 
+        tool_calls = None
         if self._llm is not None:
             opt_msgs = [dict(m) for m in messages]
             if opt_msgs and opt_msgs[-1].get("role") == "user" and "/no_think" not in opt_msgs[-1].get("content", ""):
@@ -248,13 +326,28 @@ class StrataInferenceEngine:
                 "max_tokens": effective_tokens,
                 "temperature": temperature,
             }
+            if tools:
+                ESSENTIAL_TOOLS = {"read", "write", "edit", "bash", "glob", "grep", "list"}
+                filtered = [t for t in tools if t.get("function", {}).get("name") in ESSENTIAL_TOOLS]
+                kwargs["tools"] = filtered or tools[:5]
+                if tool_choice is not None:
+                    kwargs["tool_choice"] = tool_choice
             if json_mode and LlamaGrammar is not None:
                 kwargs["grammar"] = LlamaGrammar.from_string(JSON_GBNF_GRAMMAR)
 
-            resp = self._llm.create_chat_completion(**kwargs)
-            raw_text = resp["choices"][0]["message"]["content"]
-            raw_text = re.sub(r"<think>.*?</think>\s*", "", raw_text, flags=re.DOTALL)
-            raw_text = re.sub(r"^.*?</think>\s*", "", raw_text, flags=re.DOTALL).strip()
+            try:
+                resp = self._llm.create_chat_completion(**kwargs)
+            except Exception:
+                kwargs.pop("tools", None)
+                kwargs.pop("tool_choice", None)
+                resp = self._llm.create_chat_completion(**kwargs)
+            msg_obj = resp["choices"][0]["message"]
+            tool_calls = msg_obj.get("tool_calls")
+            raw_text = msg_obj.get("content") or ""
+            last_p = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), "")
+            if not tool_calls and tools:
+                tool_calls, raw_text = self.extract_qwen_tool_calls(raw_text, last_p)
+            raw_text = self.clean_model_output(raw_text, last_p)
             out_text = self.validate_or_repair_json(raw_text) if json_mode else raw_text
             elapsed_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
             usage = resp.get("usage", {})
