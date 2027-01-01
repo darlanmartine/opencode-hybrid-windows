@@ -31,6 +31,9 @@ dependencies = [
     "matplotlib>=3.8.0",
 ]
 
+[project.scripts]
+strata = "src.strata_cli:main"
+
 [project.urls]
 Homepage = "https://github.com/darlanmartine/opencode-hybrid-windows"
 Repository = "https://github.com/darlanmartine/opencode-hybrid-windows"
