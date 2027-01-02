@@ -1,4 +1,4 @@
-# ? Strata Sovereign v2.0 ? Sub-6ms Deterministic AI Security & Neuro-Symbolic OS
+# ? Strata Sovereign v2.2 ? Sub-6ms Deterministic AI Security & Neuro-Symbolic OS
 
 [![Proof Gate](https://github.com/darlanmartine/opencode-hybrid-windows/actions/workflows/strata_proof_gate.yml/badge.svg)](https://github.com/darlanmartine/opencode-hybrid-windows/actions/workflows/strata_proof_gate.yml) [![Sovereign v2.0 CI](https://github.com/darlanmartine/opencode-hybrid-windows/actions/workflows/strata_sovereign_ci.yml/badge.svg)](https://github.com/darlanmartine/opencode-hybrid-windows/actions/workflows/strata_sovereign_ci.yml) [![Whitepaper](https://img.shields.io/badge/Whitepaper-Sub--6ms_AI_Security-7C3AED)](./STRATA_V2_WHITEPAPER.md)
 
