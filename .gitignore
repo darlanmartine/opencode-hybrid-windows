@@ -1,0 +1,11 @@
+﻿build/
+dist/
+__pycache__/
+*.spec
+*.db
+*.key
+Gerador_Licencas_Strata.py
+*.pdf
+*.docx
+*.xlsx
+exemplos_demonstracao_v8/
