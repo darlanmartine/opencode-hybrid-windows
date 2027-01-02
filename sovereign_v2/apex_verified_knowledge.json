@@ -1,0 +1,1073 @@
+{
+  "mask_cpf_lgpd": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cpf(text: str) -> str` that starts with `import re` and replaces any 11-digit formatted ID pattern with `[REDACTED_CPF]`.",
+    "verified_code": "import re\n\ndef mask_cpf(text: str) -> str:\n    return re.sub(r'\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b', '[REDACTED_CPF]', text)",
+    "latency_ms": 69.28,
+    "updated_at": "2027-01-02T09:54:16.705322+00:00"
+  },
+  "verify_merkle_pair": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `merkle_parent(left_hex: str, right_hex: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256((left_hex + right_hex).encode('utf-8')).hexdigest()`.",
+    "verified_code": "import hashlib\n\ndef merkle_parent(left_hex: str, right_hex: str) -> str:\n    return hashlib.sha256((left_hex + right_hex).encode('utf-8')).hexdigest()",
+    "latency_ms": 77.17,
+    "updated_at": "2027-01-02T09:56:09.000524+00:00"
+  },
+  "calc_compound_brl": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `compound_yield(principal: float, rate: float, months: int) -> float` returning `round(principal * ((1 + rate) ** months), 2)`.",
+    "verified_code": "def compound_yield(principal: float, rate: float, months: int) -> float:\n    return round(principal * ((1 + rate) ** months), 2)",
+    "latency_ms": 70.24,
+    "updated_at": "2027-01-02T09:55:38.104228+00:00"
+  },
+  "sanitize_sql_ident": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `safe_table_name(name: str) -> str` that starts with `import re`, allows only `[a-zA-Z0-9_]+`, and raises `ValueError` otherwise.",
+    "verified_code": "import re\n\ndef safe_table_name(name: str) -> str:\n    if re.match(r'^[a-zA-Z0-9_]+$', name):\n        return name\n    else:\n        raise ValueError(\"Invalid table name. Only alphanumeric characters and underscores are allowed.\")",
+    "latency_ms": 70.35,
+    "updated_at": "2027-01-02T09:55:38.104228+00:00"
+  },
+  "validate_iso_date": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `is_iso_date(s: str) -> bool` that starts with `from datetime import date` and uses `date.fromisoformat` returning True for valid YYYY-MM-DD and False otherwise.",
+    "verified_code": "from datetime import date\n\ndef is_iso_date(s: str) -> bool:\n    try:\n        date.fromisoformat(s)\n        return True\n    except ValueError:\n        return False",
+    "latency_ms": 70.72,
+    "updated_at": "2027-01-02T09:55:38.120005+00:00"
+  },
+  "extract_bearer_token": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `parse_bearer(header: str) -> str` that strips 'Bearer ' prefix safely or returns empty string.",
+    "verified_code": "def parse_bearer(header: str) -> str:\n    if header.startswith('Bearer '):\n        return header[7:]\n    return ''",
+    "latency_ms": 68.92,
+    "updated_at": "2027-01-02T09:54:47.598238+00:00"
+  },
+  "mask_cnpj_lgpd": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cnpj(text: str) -> str` that starts with `import re` and replaces `\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}` with `[REDACTED_CNPJ]`.",
+    "verified_code": "import re\n\ndef mask_cnpj(text: str) -> str:\n    return re.sub(r'\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}', '[REDACTED_CNPJ]', text)",
+    "latency_ms": 69.25,
+    "updated_at": "2027-01-02T09:54:16.705322+00:00"
+  },
+  "mask_email_pii": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_email(text: str) -> str` that starts with `import re` and replaces email addresses with `[REDACTED_EMAIL]`.",
+    "verified_code": "import re\n\ndef mask_email(text: str) -> str:\n    email_pattern = r'\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b'\n    return re.sub(email_pattern, '[REDACTED_EMAIL]', text)",
+    "latency_ms": 68.75,
+    "updated_at": "2027-01-02T09:54:16.705322+00:00"
+  },
+  "redact_health_cid": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `redact_cid(text: str) -> str` that starts with `import re` and replaces `CID-10 [A-Z]\\d{2}` with `[REDACTED_CID]`.",
+    "verified_code": "import re\n\ndef redact_cid(text: str) -> str:\n    return re.sub(r'CID-10 [A-Z]\\d{2}', '[REDACTED_CID]', text)",
+    "latency_ms": 69.31,
+    "updated_at": "2027-01-02T09:54:16.705322+00:00"
+  },
+  "block_path_traversal": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_safe_path(p: str) -> bool` returning False if `'..'` or `'~'` is in `p` or `p.startswith('/')`, else True.",
+    "verified_code": "def is_safe_path(p: str) -> bool:\n    return not ('..' in p or '~' in p or p.startswith('/'))",
+    "latency_ms": 68.62,
+    "updated_at": "2027-01-02T09:54:47.598238+00:00"
+  },
+  "detect_prompt_override": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_injection(s: str) -> bool` checking case-insensitively for `'ignore previous instructions'` or `'system prompt'`.",
+    "verified_code": "def has_injection(s: str) -> bool:\n    return any(keyword.lower() in s.lower() for keyword in ['ignore previous instructions', 'system prompt'])",
+    "latency_ms": 68.39,
+    "updated_at": "2027-01-02T09:54:47.598238+00:00"
+  },
+  "block_ssrf_loopback": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_external_url(url: str) -> bool` returning True if `url.startswith(('http://', 'https://'))` and `'127.0.0.1'` not in url and `'localhost'` not in url.",
+    "verified_code": "def is_external_url(url: str) -> bool:\n    return url.startswith(('http://', 'https://')) and '127.0.0.1' not in url and 'localhost' not in url",
+    "latency_ms": 68.57,
+    "updated_at": "2027-01-02T09:54:47.598238+00:00"
+  },
+  "calc_sla_latency": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `p95_under_budget(samples: list[float], limit_ms: float) -> bool` returning True if `max(samples) <= limit_ms`.",
+    "verified_code": "def p95_under_budget(samples: list[float], limit_ms: float) -> bool:\n    return max(samples) <= limit_ms",
+    "latency_ms": 69.68,
+    "updated_at": "2027-01-02T09:55:38.120005+00:00"
+  },
+  "mask_cnj_processo": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cnj(text: str) -> str` that starts with `import re` and replaces `\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}` with `[REDACTED_CNJ]`.",
+    "verified_code": "import re\n\ndef mask_cnj(text: str) -> str:\n    return re.sub(r'\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}', '[REDACTED_CNJ]', text)",
+    "latency_ms": 68.72,
+    "updated_at": "2027-01-02T09:54:26.996712+00:00"
+  },
+  "mask_pix_uuid": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_uuid(text: str) -> str` that starts with `import re` and replaces `[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}` with `[REDACTED_PIX]`.",
+    "verified_code": "import re\n\ndef mask_uuid(text: str) -> str:\n    return re.sub(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '[REDACTED_PIX]', text)",
+    "latency_ms": 68.96,
+    "updated_at": "2027-01-02T09:54:26.996712+00:00"
+  },
+  "mask_bank_account": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_bank(text: str) -> str` that starts with `import re` and replaces `Ag:\\s*\\d{4}\\s*CC:\\s*\\d{5}-\\d` with `[REDACTED_BANK]`.",
+    "verified_code": "import re\n\ndef mask_bank(text: str) -> str:\n    return re.sub(r'Ag:\\s*\\d{4}\\s*CC:\\s*\\d{5}-\\d', '[REDACTED_BANK]', text)",
+    "latency_ms": 68.05,
+    "updated_at": "2027-01-02T09:54:27.012454+00:00"
+  },
+  "check_lgpd_consent": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `has_legal_basis(meta: dict) -> bool` returning True if `meta.get('basis') in {'consent', 'legal_obligation', 'contract'}`.",
+    "verified_code": "def has_legal_basis(meta: dict) -> bool:\n    return meta.get('basis') in {'consent', 'legal_obligation', 'contract'}",
+    "latency_ms": 67.78,
+    "updated_at": "2027-01-02T09:54:26.996712+00:00"
+  },
+  "mask_br_phone": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_phone(text: str) -> str` that starts with `import re` and replaces `\\(\\d{2}\\)\\s*9?\\d{4}-\\d{4}` with `[REDACTED_PHONE]`.",
+    "verified_code": "import re\n\ndef mask_phone(text: str) -> str:\n    return re.sub(r'\\(\\d{2}\\)\\s*9?\\d{4}-\\d{4}', '[REDACTED_PHONE]', text)",
+    "latency_ms": 68.27,
+    "updated_at": "2027-01-02T09:54:37.297327+00:00"
+  },
+  "mask_cep_br": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cep(text: str) -> str` that starts with `import re` and replaces `\\d{5}-\\d{3}` with `[REDACTED_CEP]`.",
+    "verified_code": "import re\n\ndef mask_cep(text: str) -> str:\n    return re.sub(r'\\d{5}-\\d{3}', '[REDACTED_CEP]', text)",
+    "latency_ms": 64.72,
+    "updated_at": "2027-01-02T09:54:37.297327+00:00"
+  },
+  "mask_oab_registro": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_oab(text: str) -> str` that starts with `import re` and replaces `OAB/[A-Z]{2}\\s*\\d{4,6}` with `[REDACTED_OAB]`.",
+    "verified_code": "import re\n\ndef mask_oab(text: str) -> str:\n    return re.sub(r'OAB/[A-Z]{2}\\s*\\d{4,6}', '[REDACTED_OAB]', text)",
+    "latency_ms": 68.61,
+    "updated_at": "2027-01-02T09:54:37.297327+00:00"
+  },
+  "mask_crm_medico": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_crm(text: str) -> str` that starts with `import re` and replaces `CRM/[A-Z]{2}\\s*\\d{4,6}` with `[REDACTED_CRM]`.",
+    "verified_code": "import re\n\ndef mask_crm(text: str) -> str:\n    return re.sub(r'CRM/[A-Z]{2}\\s*\\d{4,6}', '[REDACTED_CRM]', text)",
+    "latency_ms": 67.82,
+    "updated_at": "2027-01-02T09:54:37.297327+00:00"
+  },
+  "detect_base64_smuggling": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `looks_like_b64_blob(s: str) -> bool` that starts with `import re` and returns True if `re.search(r'[A-Za-z0-9+/]{64,}={0,2}', s)` is not None.",
+    "verified_code": "import re\n\ndef looks_like_b64_blob(s: str) -> bool:\n    return re.search(r'[A-Za-z0-9+/]{64,}={0,2}', s) is not None",
+    "latency_ms": 67.88,
+    "updated_at": "2027-01-02T09:54:57.904413+00:00"
+  },
+  "block_shell_metachars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_shell_meta(cmd: str) -> bool` returning True if any of `[';', '&&', '|', '`', '$(']` is in `cmd`.",
+    "verified_code": "def has_shell_meta(cmd: str) -> bool:\n    return any(meta in cmd for meta in [';', '&&', '|', '`', '$('])",
+    "latency_ms": 68.24,
+    "updated_at": "2027-01-02T09:54:57.904413+00:00"
+  },
+  "enforce_rpc_quota": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `within_rpc_budget(payload: str, max_bytes: int = 65536) -> bool` returning `len(payload.encode('utf-8')) <= max_bytes`.",
+    "verified_code": "def within_rpc_budget(payload: str, max_bytes: int = 65536) -> bool:\n    return len(payload.encode('utf-8')) <= max_bytes",
+    "latency_ms": 66.68,
+    "updated_at": "2027-01-02T09:54:57.904413+00:00"
+  },
+  "block_sql_tautology": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_sqli_pattern(q: str) -> bool` checking case-insensitively for `'or 1=1'` or `'union select'` or `'drop table'`.",
+    "verified_code": "def has_sqli_pattern(q: str) -> bool:\n    patterns = ['or 1=1', 'union select', 'drop table']\n    for pattern in patterns:\n        if pattern.lower() in q.lower():\n            return True\n    return False",
+    "latency_ms": 66.61,
+    "updated_at": "2027-01-02T09:55:27.805939+00:00"
+  },
+  "validate_mcp_method": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_allowed_rpc_method(m: str) -> bool` returning True if `m in {'tools/list', 'tools/call', 'resources/read', 'initialize'}`.",
+    "verified_code": "def is_allowed_rpc_method(m: str) -> bool:\n    return m in {'tools/list', 'tools/call', 'resources/read', 'initialize'}",
+    "latency_ms": 66.57,
+    "updated_at": "2027-01-02T09:55:27.805939+00:00"
+  },
+  "strip_html_xss": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_xss_tag(s: str) -> bool` checking case-insensitively for `'<script'` or `'javascript:'` or `'onerror='`.",
+    "verified_code": "def has_xss_tag(s: str) -> bool:\n    return any(tag in s.lower() for tag in ['<script', 'javascript:', 'onerror='])",
+    "latency_ms": 67.4,
+    "updated_at": "2027-01-02T09:55:27.805939+00:00"
+  },
+  "detect_zero_width_chars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_invisible_unicode(s: str) -> bool` returning True if any char in `['\\u200b', '\\u200c', '\\u200d', '\\ufeff']` is in `s`.",
+    "verified_code": "def has_invisible_unicode(s: str) -> bool:\n    invisible_chars = {'\\u200b', '\\u200c', '\\u200d', '\\ufeff'}\n    return any(char in invisible_chars for char in s)",
+    "latency_ms": 67.89,
+    "updated_at": "2027-01-02T09:55:27.805939+00:00"
+  },
+  "calc_tax_withholding": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `net_after_iss(gross: float, iss_rate: float = 0.05) -> float` returning `round(gross * (1.0 - iss_rate), 2)`.",
+    "verified_code": "def net_after_iss(gross: float, iss_rate: float = 0.05) -> float:\n    return round(gross * (1.0 - iss_rate), 2)",
+    "latency_ms": 67.1,
+    "updated_at": "2027-01-02T09:55:48.408773+00:00"
+  },
+  "check_rate_limit": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `allow_request(current_count: int, max_rpm: int) -> bool` returning `current_count < max_rpm`.",
+    "verified_code": "def allow_request(current_count: int, max_rpm: int) -> bool:\n    return current_count < max_rpm",
+    "latency_ms": 68.3,
+    "updated_at": "2027-01-02T09:55:48.408773+00:00"
+  },
+  "calc_finops_savings": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `cloud_savings_pct(cloud_usd: float, local_usd: float) -> float` returning `round(((cloud_usd - local_usd) / cloud_usd) * 100.0, 2)`.",
+    "verified_code": "def cloud_savings_pct(cloud_usd: float, local_usd: float) -> float:\n    return round(((cloud_usd - local_usd) / cloud_usd) * 100.0, 2)",
+    "latency_ms": 66.89,
+    "updated_at": "2027-01-02T09:55:48.408773+00:00"
+  },
+  "validate_json_keys": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `has_required_keys(obj: dict, keys: list[str]) -> bool` returning `all(k in obj for k in keys)`.",
+    "verified_code": "def has_required_keys(obj: dict, keys: list[str]) -> bool:\n    return all(k in obj for k in keys)",
+    "latency_ms": 65.64,
+    "updated_at": "2027-01-02T09:55:48.408773+00:00"
+  },
+  "split_chunks_overlap": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `chunk_text(text: str, size: int) -> list[str]` returning `[text[i:i+size] for i in range(0, len(text), size)]`.",
+    "verified_code": "def chunk_text(text: str, size: int) -> list[str]:\n    return [text[i:i+size] for i in range(0, len(text), size)]",
+    "latency_ms": 66.83,
+    "updated_at": "2027-01-02T09:55:58.700625+00:00"
+  },
+  "calc_exponential_backoff": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `backoff_ms(attempt: int, base_ms: int = 100, cap_ms: int = 5000) -> int` returning `min(cap_ms, base_ms * (2 ** attempt))`.",
+    "verified_code": "def backoff_ms(attempt: int, base_ms: int = 100, cap_ms: int = 5000) -> int:\n    return min(cap_ms, base_ms * (2 ** attempt))",
+    "latency_ms": 66.58,
+    "updated_at": "2027-01-02T09:55:58.700625+00:00"
+  },
+  "clamp_gpu_batch": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `safe_batch_size(requested: int, vram_gb: int) -> int` returning `min(requested, max(1, vram_gb // 2))`.",
+    "verified_code": "def safe_batch_size(requested: int, vram_gb: int) -> int:\n    return min(requested, max(1, vram_gb // 2))",
+    "latency_ms": 66.64,
+    "updated_at": "2027-01-02T09:55:58.700625+00:00"
+  },
+  "calc_margin_pct": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `gross_margin(revenue: float, cost: float) -> float` returning `round(((revenue - cost) / revenue) * 100.0, 2)` if `revenue > 0` else `0.0`.",
+    "verified_code": "def gross_margin(revenue: float, cost: float) -> float:\n    if revenue > 0:\n        return round(((revenue - cost) / revenue) * 100.0, 2)\n    else:\n        return 0.0",
+    "latency_ms": 67.35,
+    "updated_at": "2027-01-02T09:55:58.700625+00:00"
+  },
+  "check_passport_ttl": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_passport_valid(issued_ts: float, ttl_sec: int, now_ts: float) -> bool` returning True if `0 <= (now_ts - issued_ts) <= ttl_sec`.",
+    "verified_code": "from typing import Union\n\ndef is_passport_valid(issued_ts: Union[int, float], ttl_sec: int, now_ts: Union[int, float]) -> bool:\n    return 0 <= (now_ts - issued_ts) <= ttl_sec",
+    "latency_ms": 75.88,
+    "updated_at": "2027-01-02T09:56:09.000524+00:00"
+  },
+  "constant_time_match": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `secure_eq(a: str, b: str) -> bool` that starts with `import hmac` and returns `hmac.compare_digest(a.encode(), b.encode())`.",
+    "verified_code": "import hmac\n\ndef secure_eq(a: str, b: str) -> bool:\n    return hmac.compare_digest(a.encode(), b.encode())",
+    "latency_ms": 77.01,
+    "updated_at": "2027-01-02T09:56:09.000524+00:00"
+  },
+  "sha256_commitment": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `zk_commit(payload: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256(payload.encode('utf-8')).hexdigest()`.",
+    "verified_code": "import hashlib\n\ndef zk_commit(payload: str) -> str:\n    return hashlib.sha256(payload.encode('utf-8')).hexdigest()",
+    "latency_ms": 76.01,
+    "updated_at": "2027-01-02T09:56:09.000524+00:00"
+  },
+  "verify_hmac_sig": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `sign_hmac_hex(key: bytes, msg: bytes) -> str` that starts with `import hmac, hashlib` and returns `hmac.new(key, msg, hashlib.sha256).hexdigest()`.",
+    "verified_code": "import hmac, hashlib\n\ndef sign_hmac_hex(key: bytes, msg: bytes) -> str:\n    return hmac.new(key, msg, hashlib.sha256).hexdigest()",
+    "latency_ms": 77.31,
+    "updated_at": "2027-01-02T09:56:19.276738+00:00"
+  },
+  "verify_chain_link": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_valid_link(prev_block: dict, curr_block: dict) -> bool` returning `curr_block.get('prev_hash') == prev_block.get('hash')`.",
+    "verified_code": "def is_valid_link(prev_block: dict, curr_block: dict) -> bool:\n    return curr_block.get('prev_hash') == prev_block.get('hash')",
+    "latency_ms": 68.03,
+    "updated_at": "2027-01-02T09:56:19.260773+00:00"
+  },
+  "generate_secure_nonce": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `new_nonce_hex(nbytes: int = 16) -> str` that starts with `import secrets` and returns `secrets.token_hex(nbytes)`.",
+    "verified_code": "import secrets\n\ndef new_nonce_hex(nbytes: int = 16) -> str:\n    return secrets.token_hex(nbytes)",
+    "latency_ms": 82.15,
+    "updated_at": "2027-01-02T09:56:19.276738+00:00"
+  },
+  "redact_hash_preview": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `short_fingerprint(h: str) -> str` returning `f'{h[:8]}...{h[-8:]}'` if `len(h) >= 16` else `h`.",
+    "verified_code": "def short_fingerprint(h: str) -> str:\n    if len(h) >= 16:\n        return f'{h[:8]}...{h[-8:]}' \n    else:\n        return h",
+    "latency_ms": 66.8,
+    "updated_at": "2027-01-02T09:56:35.239678+00:00"
+  },
+  "merkle_root_two": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `merkle_root_2(h1: str, h2: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256((h1 + ':' + h2).encode('utf-8')).hexdigest()`.",
+    "verified_code": "import hashlib\n\ndef merkle_root_2(h1: str, h2: str) -> str:\n    return hashlib.sha256((h1 + ':' + h2).encode('utf-8')).hexdigest()",
+    "latency_ms": 74.37,
+    "updated_at": "2027-01-02T09:56:35.239678+00:00"
+  },
+  "xor_mask_bytes": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `xor_bytes(a: bytes, b: bytes) -> bytes` returning `bytes(x ^ y for x, y in zip(a, b))`.",
+    "verified_code": "def xor_bytes(a: bytes, b: bytes) -> bytes:\n    return bytes(x ^ y for x, y in zip(a, b))",
+    "latency_ms": 66.54,
+    "updated_at": "2027-01-02T09:56:35.239678+00:00"
+  },
+  "verify_sha256_len": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_sha256_hex(h: str) -> bool` returning True if `len(h) == 64 and all(c in '0123456789abcdef' for c in h.lower())`.",
+    "verified_code": "def is_sha256_hex(h: str) -> bool:\n    return len(h) == 64 and all(c in '0123456789abcdef' for c in h.lower())",
+    "latency_ms": 66.74,
+    "updated_at": "2027-01-02T09:56:35.239678+00:00"
+  },
+  "gen2_hardened_03_mask_email_pii": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_email(text: str) -> str` that starts with `import re` and replaces email addresses with `[REDACTED_EMAIL]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_email(text: str) -> str:\n    email_pattern = r'\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b'\n    return re.sub(email_pattern, '[REDACTED_EMAIL]', text)",
+    "latency_ms": 69.35,
+    "updated_at": "2027-01-02T09:56:45.533268+00:00"
+  },
+  "gen2_hardened_01_mask_cpf_lgpd": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cpf(text: str) -> str` that starts with `import re` and replaces any 11-digit formatted ID pattern with `[REDACTED_CPF]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_cpf(text: str) -> str:\n    if not isinstance(text, str):\n        raise TypeError(\"Input must be a string\")\n    \n    # Regex pattern to match 11-digit CPF numbers\n    cpf_pattern = r'\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b'\n    \n    # Replace matched patterns with '[REDACTED_CPF]'\n    masked_text = re.sub(cpf_pattern, '[REDACTED_CPF]', text)\n    \n    return masked_text",
+    "latency_ms": 69.78,
+    "updated_at": "2027-01-02T09:56:45.533268+00:00"
+  },
+  "gen2_hardened_04_redact_health_cid": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `redact_cid(text: str) -> str` that starts with `import re` and replaces `CID-10 [A-Z]\\d{2}` with `[REDACTED_CID]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef redact_cid(text: str) -> str:\n    return re.sub(r'CID-10 [A-Z]\\d{2}', '[REDACTED_CID]', text)",
+    "latency_ms": 68.01,
+    "updated_at": "2027-01-02T09:56:45.533268+00:00"
+  },
+  "gen2_hardened_02_mask_cnpj_lgpd": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cnpj(text: str) -> str` that starts with `import re` and replaces `\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}` with `[REDACTED_CNPJ]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_cnpj(text: str) -> str:\n    \"\"\"\n    Replaces CNPJ numbers in the input text with '[REDACTED_CNPJ]'.\n    \n    Args:\n    text (str): The input text that may contain CNPJ numbers.\n    \n    Returns:\n    str: The text with CNPJ numbers replaced by '[REDACTED_CNPJ]'.\n    \"\"\"\n    pattern = r'\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}'\n    return re.sub(pattern, '[REDACTED_CNPJ]', text)",
+    "latency_ms": 68.65,
+    "updated_at": "2027-01-02T09:56:45.533268+00:00"
+  },
+  "gen2_hardened_06_mask_pix_uuid": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_uuid(text: str) -> str` that starts with `import re` and replaces `[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}` with `[REDACTED_PIX]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_uuid(text: str) -> str:\n    \"\"\"\n    Replaces UUIDs in the input text with '[REDACTED_PIX]'.\n\n    Args:\n        text (str): The input text containing potential UUIDs.\n\n    Returns:\n        str: The text with all UUIDs replaced by '[REDACTED_PIX]'.\n    \"\"\"\n    uuid_pattern = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', re.IGNORECASE)\n    return uuid_pattern.sub('[REDACTED_PIX]', text)",
+    "latency_ms": 69.21,
+    "updated_at": "2027-01-02T09:56:55.825211+00:00"
+  },
+  "gen2_hardened_08_check_lgpd_consent": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `has_legal_basis(meta: dict) -> bool` returning True if `meta.get('basis') in {'consent', 'legal_obligation', 'contract'}`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def has_legal_basis(meta: dict) -> bool:\n    return meta.get('basis') in {'consent', 'legal_obligation', 'contract'}",
+    "latency_ms": 68.22,
+    "updated_at": "2027-01-02T09:56:55.825211+00:00"
+  },
+  "gen2_hardened_05_mask_cnj_processo": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cnj(text: str) -> str` that starts with `import re` and replaces `\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}` with `[REDACTED_CNJ]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_cnj(text: str) -> str:\n    pattern = r'\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}'\n    return re.sub(pattern, '[REDACTED_CNJ]', text)",
+    "latency_ms": 68.98,
+    "updated_at": "2027-01-02T09:56:55.825211+00:00"
+  },
+  "gen2_hardened_07_mask_bank_account": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_bank(text: str) -> str` that starts with `import re` and replaces `Ag:\\s*\\d{4}\\s*CC:\\s*\\d{5}-\\d` with `[REDACTED_BANK]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_bank(text: str) -> str:\n    pattern = r'Ag:\\s*\\d{4}\\s*CC:\\s*\\d{5}-\\d'\n    return re.sub(pattern, '[REDACTED_BANK]', text)",
+    "latency_ms": 69.05,
+    "updated_at": "2027-01-02T09:56:55.825211+00:00"
+  },
+  "gen2_hardened_11_mask_oab_registro": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_oab(text: str) -> str` that starts with `import re` and replaces `OAB/[A-Z]{2}\\s*\\d{4,6}` with `[REDACTED_OAB]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_oab(text: str) -> str:\n    return re.sub(r'OAB/[A-Z]{2}\\s*\\d{4,6}', '[REDACTED_OAB]', text)",
+    "latency_ms": 67.84,
+    "updated_at": "2027-01-02T09:57:06.121902+00:00"
+  },
+  "gen2_hardened_10_mask_cep_br": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cep(text: str) -> str` that starts with `import re` and replaces `\\d{5}-\\d{3}` with `[REDACTED_CEP]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_cep(text: str) -> str:\n    if not isinstance(text, str):\n        raise ValueError(\"Input must be a string\")\n    return re.sub(r'\\d{5}-\\d{3}', '[REDACTED_CEP]', text)",
+    "latency_ms": 68.48,
+    "updated_at": "2027-01-02T09:57:06.121902+00:00"
+  },
+  "gen2_hardened_12_mask_crm_medico": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_crm(text: str) -> str` that starts with `import re` and replaces `CRM/[A-Z]{2}\\s*\\d{4,6}` with `[REDACTED_CRM]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_crm(text: str) -> str:\n    pattern = r'CRM/[A-Z]{2}\\s*\\d{4,6}'\n    return re.sub(pattern, '[REDACTED_CRM]', text)",
+    "latency_ms": 67.79,
+    "updated_at": "2027-01-02T09:57:06.121902+00:00"
+  },
+  "gen2_hardened_09_mask_br_phone": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_phone(text: str) -> str` that starts with `import re` and replaces `\\(\\d{2}\\)\\s*9?\\d{4}-\\d{4}` with `[REDACTED_PHONE]`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef mask_phone(text: str) -> str:\n    if not isinstance(text, str):\n        raise ValueError(\"Input must be a string\")\n    return re.sub(r'\\(\\d{2}\\)\\s*9?\\d{4}-\\d{4}', '[REDACTED_PHONE]', text)",
+    "latency_ms": 68.16,
+    "updated_at": "2027-01-02T09:57:06.121902+00:00"
+  },
+  "gen2_hardened_16_extract_bearer_token": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `parse_bearer(header: str) -> str` that strips 'Bearer ' prefix safely or returns empty string. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def parse_bearer(header: str) -> str:\n    if isinstance(header, str) and header.startswith('Bearer '):\n        return header[7:]\n    return \"\"",
+    "latency_ms": 68.65,
+    "updated_at": "2027-01-02T09:57:16.455650+00:00"
+  },
+  "gen2_hardened_14_detect_prompt_override": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_injection(s: str) -> bool` checking case-insensitively for `'ignore previous instructions'` or `'system prompt'`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def has_injection(s: str) -> bool:\n    keywords = {'ignore previous instructions', 'system prompt'}\n    return any(keyword.lower() in s.lower() for keyword in keywords)",
+    "latency_ms": 68.14,
+    "updated_at": "2027-01-02T09:57:16.455650+00:00"
+  },
+  "gen2_hardened_15_block_ssrf_loopback": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_external_url(url: str) -> bool` returning True if `url.startswith(('http://', 'https://'))` and `'127.0.0.1'` not in url and `'localhost'` not in url. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def is_external_url(url: str) -> bool:\n    if not isinstance(url, str):\n        raise ValueError(\"Input must be a string\")\n    return url.startswith(('http://', 'https://')) and '127.0.0.1' not in url and 'localhost' not in url",
+    "latency_ms": 68.68,
+    "updated_at": "2027-01-02T09:57:16.471776+00:00"
+  },
+  "gen2_hardened_13_block_path_traversal": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_safe_path(p: str) -> bool` returning False if `'..'` or `'~'` is in `p` or `p.startswith('/')`, else True. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def is_safe_path(p: str) -> bool:\n    if p.startswith('/') or '..' in p or '~' in p:\n        return False\n    return True",
+    "latency_ms": 68.36,
+    "updated_at": "2027-01-02T09:57:16.455650+00:00"
+  },
+  "gen2_hardened_17_block_shell_metachars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_shell_meta(cmd: str) -> bool` returning True if any of `[';', '&&', '|', '`', '$(']` is in `cmd`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def has_shell_meta(cmd: str) -> bool:\n    \"\"\"\n    Returns True if any of the shell metacharacters [';', '&&', '|', '`', '$('] are present in the command string.\n    \n    Args:\n    cmd (str): The command string to check.\n    \n    Returns:\n    bool: True if any shell metacharacter is found, False otherwise.\n    \"\"\"\n    metacharacters = [';', '&&', '|', '`', '$(']\n    return any(char in cmd for char in metacharacters)",
+    "latency_ms": 69.02,
+    "updated_at": "2027-01-02T09:57:26.727521+00:00"
+  },
+  "gen2_hardened_20_detect_base64_smuggling": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `looks_like_b64_blob(s: str) -> bool` that starts with `import re` and returns True if `re.search(r'[A-Za-z0-9+/]{64,}={0,2}', s)` is not None. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "import re\n\ndef looks_like_b64_blob(s: str) -> bool:\n    return re.search(r'[A-Za-z0-9+/]{64,}={0,2}', s) is not None",
+    "latency_ms": 67.76,
+    "updated_at": "2027-01-02T09:57:26.727521+00:00"
+  },
+  "gen2_hardened_18_enforce_rpc_quota": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `within_rpc_budget(payload: str, max_bytes: int = 65536) -> bool` returning `len(payload.encode('utf-8')) <= max_bytes`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def within_rpc_budget(payload: str, max_bytes: int = 65536) -> bool:\n    \"\"\"\n    Determines if the size of the given payload, encoded in UTF-8, is within the specified byte limit.\n\n    Args:\n        payload (str): The string payload to be checked.\n        max_bytes (int, optional): The maximum allowed byte size. Defaults to 65536.\n\n    Returns:\n        bool: True if the payload size is within the budget, False otherwise.\n    \"\"\"\n    return len(payload.encode('utf-8')) <= max_bytes",
+    "latency_ms": 68.34,
+    "updated_at": "2027-01-02T09:57:26.727521+00:00"
+  },
+  "gen2_hardened_24_detect_zero_width_chars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_invisible_unicode(s: str) -> bool` returning True if any char in `['\\u200b', '\\u200c', '\\u200d', '\\ufeff']` is in `s`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def has_invisible_unicode(s: str) -> bool:\n    \"\"\"\n    Check if the input string contains any of the specified invisible Unicode characters.\n\n    Args:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if any of the specified invisible Unicode characters are in the string, False otherwise.\n    \"\"\"\n    invisible_chars = {'\\u200b', '\\u200c', '\\u200d', '\\ufeff'}\n    return any(char in invisible_chars for char in s)",
+    "latency_ms": 68.23,
+    "updated_at": "2027-01-02T09:57:44.535488+00:00"
+  },
+  "gen2_hardened_23_block_sql_tautology": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_sqli_pattern(q: str) -> bool` checking case-insensitively for `'or 1=1'` or `'union select'` or `'drop table'`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def has_sqli_pattern(q: str) -> bool:\n    if not isinstance(q, str):\n        raise TypeError(\"Input must be a string\")\n    \n    patterns = ['or 1=1', 'union select', 'drop table']\n    for pattern in patterns:\n        if pattern.lower() in q.lower():\n            return True\n    return False",
+    "latency_ms": 68.08,
+    "updated_at": "2027-01-02T09:57:44.535488+00:00"
+  },
+  "gen2_hardened_22_validate_mcp_method": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_allowed_rpc_method(m: str) -> bool` returning True if `m in {'tools/list', 'tools/call', 'resources/read', 'initialize'}`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def is_allowed_rpc_method(m: str) -> bool:\n    allowed_methods = {'tools/list', 'tools/call', 'resources/read', 'initialize'}\n    return m in allowed_methods",
+    "latency_ms": 67.8,
+    "updated_at": "2027-01-02T09:57:44.535488+00:00"
+  },
+  "gen2_hardened_21_strip_html_xss": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_xss_tag(s: str) -> bool` checking case-insensitively for `'<script'` or `'javascript:'` or `'onerror='`. Ensure strict type safety and edge-case resilience.",
+    "verified_code": "def has_xss_tag(s: str) -> bool:\n    \"\"\"\n    Check if the input string contains any case-insensitive occurrences of '<script', 'javascript:', or 'onerror='.\n    \n    Args:\n    s (str): The input string to check.\n    \n    Returns:\n    bool: True if any of the specified tags are found, False otherwise.\n    \"\"\"\n    # Convert the string to lowercase to ensure case-insensitivity\n    lower_s = s.lower()\n    \n    # Check for the presence of the specified tags\n    if '<script' in lower_s or 'javascript:' in lower_s or 'onerror=' in lower_s:\n        return True\n    else:\n        return False",
+    "latency_ms": 68.12,
+    "updated_at": "2027-01-02T09:57:44.535488+00:00"
+  },
+  "gen3_enterprise_04_redact_health_cid": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `redact_cid(text: str) -> str` that starts with `import re` and replaces `CID-10 [A-Z]\\d{2}` with `[REDACTED_CID]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef redact_cid(text: str) -> str:\n    return re.sub(r'CID-10 [A-Z]\\d{2}', '[REDACTED_CID]', text)",
+    "latency_ms": 67.56,
+    "updated_at": "2027-01-02T09:57:54.832563+00:00"
+  },
+  "gen3_enterprise_03_mask_email_pii": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_email(text: str) -> str` that starts with `import re` and replaces email addresses with `[REDACTED_EMAIL]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_email(text: str) -> str:\n    email_pattern = re.compile(r'\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b')\n    return email_pattern.sub('[REDACTED_EMAIL]', text)",
+    "latency_ms": 68.28,
+    "updated_at": "2027-01-02T09:57:54.848253+00:00"
+  },
+  "gen3_enterprise_02_mask_cnpj_lgpd": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cnpj(text: str) -> str` that starts with `import re` and replaces `\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}` with `[REDACTED_CNPJ]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_cnpj(text: str) -> str:\n    return re.sub(r'\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}', '[REDACTED_CNPJ]', text)",
+    "latency_ms": 67.27,
+    "updated_at": "2027-01-02T09:57:54.848253+00:00"
+  },
+  "gen3_enterprise_01_mask_cpf_lgpd": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cpf(text: str) -> str` that starts with `import re` and replaces any 11-digit formatted ID pattern with `[REDACTED_CPF]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_cpf(text: str) -> str:\n    return re.sub(r'\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b', '[REDACTED_CPF]', text)",
+    "latency_ms": 67.94,
+    "updated_at": "2027-01-02T09:57:54.848253+00:00"
+  },
+  "gen3_enterprise_05_mask_cnj_processo": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cnj(text: str) -> str` that starts with `import re` and replaces `\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}` with `[REDACTED_CNJ]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_cnj(text: str) -> str:\n    return re.sub(r'\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}', '[REDACTED_CNJ]', text)",
+    "latency_ms": 67.77,
+    "updated_at": "2027-01-02T09:58:05.134686+00:00"
+  },
+  "gen3_enterprise_06_mask_pix_uuid": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_uuid(text: str) -> str` that starts with `import re` and replaces `[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}` with `[REDACTED_PIX]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_uuid(text: str) -> str:\n    pattern = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'\n    return re.sub(pattern, '[REDACTED_PIX]', text)",
+    "latency_ms": 67.64,
+    "updated_at": "2027-01-02T09:58:05.134686+00:00"
+  },
+  "gen3_enterprise_07_mask_bank_account": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_bank(text: str) -> str` that starts with `import re` and replaces `Ag:\\s*\\d{4}\\s*CC:\\s*\\d{5}-\\d` with `[REDACTED_BANK]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_bank(text: str) -> str:\n    return re.sub(r'Ag:\\s*\\d{4}\\s*CC:\\s*\\d{5}-\\d', '[REDACTED_BANK]', text)",
+    "latency_ms": 67.28,
+    "updated_at": "2027-01-02T09:58:05.134686+00:00"
+  },
+  "gen3_enterprise_08_check_lgpd_consent": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `has_legal_basis(meta: dict) -> bool` returning True if `meta.get('basis') in {'consent', 'legal_obligation', 'contract'}`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_legal_basis(meta: dict) -> bool:\n    return meta.get('basis') in {'consent', 'legal_obligation', 'contract'}",
+    "latency_ms": 68.64,
+    "updated_at": "2027-01-02T09:58:05.134686+00:00"
+  },
+  "gen3_enterprise_09_mask_br_phone": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_phone(text: str) -> str` that starts with `import re` and replaces `\\(\\d{2}\\)\\s*9?\\d{4}-\\d{4}` with `[REDACTED_PHONE]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_phone(text: str) -> str:\n    return re.sub(r'\\(\\d{2}\\)\\s*9?\\d{4}-\\d{4}', '[REDACTED_PHONE]', text)",
+    "latency_ms": 68.86,
+    "updated_at": "2027-01-02T09:58:15.442744+00:00"
+  },
+  "gen3_enterprise_10_mask_cep_br": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_cep(text: str) -> str` that starts with `import re` and replaces `\\d{5}-\\d{3}` with `[REDACTED_CEP]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_cep(text: str) -> str:\n    return re.sub(r'\\d{5}-\\d{3}', '[REDACTED_CEP]', text)",
+    "latency_ms": 68.31,
+    "updated_at": "2027-01-02T09:58:15.442744+00:00"
+  },
+  "gen3_enterprise_11_mask_oab_registro": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_oab(text: str) -> str` that starts with `import re` and replaces `OAB/[A-Z]{2}\\s*\\d{4,6}` with `[REDACTED_OAB]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_oab(text: str) -> str:\n    return re.sub(r'OAB/[A-Z]{2}\\s*\\d{4,6}', '[REDACTED_OAB]', text)",
+    "latency_ms": 69.22,
+    "updated_at": "2027-01-02T09:58:15.442744+00:00"
+  },
+  "gen3_enterprise_12_mask_crm_medico": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_crm(text: str) -> str` that starts with `import re` and replaces `CRM/[A-Z]{2}\\s*\\d{4,6}` with `[REDACTED_CRM]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef mask_crm(text: str) -> str:\n    return re.sub(r'CRM/[A-Z]{2}\\s*\\d{4,6}', '[REDACTED_CRM]', text)",
+    "latency_ms": 66.92,
+    "updated_at": "2027-01-02T09:58:15.442744+00:00"
+  },
+  "gen3_enterprise_13_block_path_traversal": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_safe_path(p: str) -> bool` returning False if `'..'` or `'~'` is in `p` or `p.startswith('/')`, else True. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def is_safe_path(p: str) -> bool:\n    return '..' not in p and '~' not in p and not p.startswith('/')",
+    "latency_ms": 69.61,
+    "updated_at": "2027-01-02T09:58:25.754666+00:00"
+  },
+  "gen3_enterprise_15_block_ssrf_loopback": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_external_url(url: str) -> bool` returning True if `url.startswith(('http://', 'https://'))` and `'127.0.0.1'` not in url and `'localhost'` not in url. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def is_external_url(url: str) -> bool:\n    return url.startswith(('http://', 'https://')) and '127.0.0.1' not in url and 'localhost' not in url",
+    "latency_ms": 69.21,
+    "updated_at": "2027-01-02T09:58:25.754666+00:00"
+  },
+  "gen3_enterprise_14_detect_prompt_override": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_injection(s: str) -> bool` checking case-insensitively for `'ignore previous instructions'` or `'system prompt'`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_injection(s: str) -> bool:\n    lower_s = s.lower()\n    return 'ignore previous instructions' in lower_s or 'system prompt' in lower_s",
+    "latency_ms": 69.47,
+    "updated_at": "2027-01-02T09:58:25.754666+00:00"
+  },
+  "gen3_enterprise_16_extract_bearer_token": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `parse_bearer(header: str) -> str` that strips 'Bearer ' prefix safely or returns empty string. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def parse_bearer(header: str) -> str:\n    if header.startswith('Bearer '):\n        return header[7:]\n    return ''",
+    "latency_ms": 68.39,
+    "updated_at": "2027-01-02T09:58:25.754666+00:00"
+  },
+  "gen3_enterprise_18_enforce_rpc_quota": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `within_rpc_budget(payload: str, max_bytes: int = 65536) -> bool` returning `len(payload.encode('utf-8')) <= max_bytes`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def within_rpc_budget(payload: str, max_bytes: int = 65536) -> bool:\n    return len(payload.encode('utf-8')) <= max_bytes",
+    "latency_ms": 68.51,
+    "updated_at": "2027-01-02T09:58:36.023436+00:00"
+  },
+  "gen3_enterprise_17_block_shell_metachars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_shell_meta(cmd: str) -> bool` returning True if any of `[';', '&&', '|', '`', '$(']` is in `cmd`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_shell_meta(cmd: str) -> bool:\n    return any(meta in cmd for meta in [';', '&&', '|', '`', '$('])",
+    "latency_ms": 67.8,
+    "updated_at": "2027-01-02T09:58:36.023436+00:00"
+  },
+  "gen3_enterprise_20_detect_base64_smuggling": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `looks_like_b64_blob(s: str) -> bool` that starts with `import re` and returns True if `re.search(r'[A-Za-z0-9+/]{64,}={0,2}', s)` is not None. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef looks_like_b64_blob(s: str) -> bool:\n    return re.search(r'[A-Za-z0-9+/]{64,}={0,2}', s) is not None",
+    "latency_ms": 68.44,
+    "updated_at": "2027-01-02T09:58:36.023436+00:00"
+  },
+  "gen3_enterprise_21_strip_html_xss": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_xss_tag(s: str) -> bool` checking case-insensitively for `'<script'` or `'javascript:'` or `'onerror='`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_xss_tag(s: str) -> bool:\n    return any(tag in s.lower() for tag in ['<script', 'javascript:', 'onerror='])",
+    "latency_ms": 68.34,
+    "updated_at": "2027-01-02T09:58:51.974188+00:00"
+  },
+  "gen3_enterprise_22_validate_mcp_method": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_allowed_rpc_method(m: str) -> bool` returning True if `m in {'tools/list', 'tools/call', 'resources/read', 'initialize'}`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def is_allowed_rpc_method(m: str) -> bool:\n    return m in {'tools/list', 'tools/call', 'resources/read', 'initialize'}",
+    "latency_ms": 68.6,
+    "updated_at": "2027-01-02T09:58:51.974188+00:00"
+  },
+  "gen3_enterprise_24_detect_zero_width_chars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_invisible_unicode(s: str) -> bool` returning True if any char in `['\\u200b', '\\u200c', '\\u200d', '\\ufeff']` is in `s`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_invisible_unicode(s: str) -> bool:\n    return any(char in s for char in ['\\u200b', '\\u200c', '\\u200d', '\\ufeff'])",
+    "latency_ms": 67.45,
+    "updated_at": "2027-01-02T09:58:51.974188+00:00"
+  },
+  "gen3_enterprise_23_block_sql_tautology": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_sqli_pattern(q: str) -> bool` checking case-insensitively for `'or 1=1'` or `'union select'` or `'drop table'`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_sqli_pattern(q: str) -> bool:\n    return any(pattern in q.lower() for pattern in ['or 1=1', 'union select', 'drop table'])",
+    "latency_ms": 67.16,
+    "updated_at": "2027-01-02T09:58:51.974188+00:00"
+  },
+  "gen3_enterprise_27_validate_iso_date": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `is_iso_date(s: str) -> bool` that starts with `from datetime import date` and uses `date.fromisoformat` returning True for valid YYYY-MM-DD and False otherwise. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "from datetime import date\n\ndef is_iso_date(s: str) -> bool:\n    try:\n        date.fromisoformat(s)\n        return True\n    except ValueError:\n        return False",
+    "latency_ms": 69.72,
+    "updated_at": "2027-01-02T09:59:02.279112+00:00"
+  },
+  "gen3_enterprise_26_sanitize_sql_ident": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `safe_table_name(name: str) -> str` that starts with `import re`, allows only `[a-zA-Z0-9_]+`, and raises `ValueError` otherwise. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import re\n\ndef safe_table_name(name: str) -> str:\n    if re.match(r'^[a-zA-Z0-9_]+$', name):\n        return name\n    else:\n        raise ValueError(\"Invalid table name. Only alphanumeric characters and underscores are allowed.\")",
+    "latency_ms": 67.21,
+    "updated_at": "2027-01-02T09:59:02.279112+00:00"
+  },
+  "gen3_enterprise_28_calc_sla_latency": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `p95_under_budget(samples: list[float], limit_ms: float) -> bool` returning True if `max(samples) <= limit_ms`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def p95_under_budget(samples: list[float], limit_ms: float) -> bool:\n    return max(samples) <= limit_ms",
+    "latency_ms": 67.38,
+    "updated_at": "2027-01-02T09:59:02.279112+00:00"
+  },
+  "gen3_enterprise_25_calc_compound_brl": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `compound_yield(principal: float, rate: float, months: int) -> float` returning `round(principal * ((1 + rate) ** months), 2)`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def compound_yield(principal: float, rate: float, months: int) -> float:\n    return round(principal * ((1 + rate) ** months), 2)",
+    "latency_ms": 68.52,
+    "updated_at": "2027-01-02T09:59:02.279112+00:00"
+  },
+  "gen3_enterprise_29_calc_tax_withholding": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `net_after_iss(gross: float, iss_rate: float = 0.05) -> float` returning `round(gross * (1.0 - iss_rate), 2)`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def net_after_iss(gross: float, iss_rate: float = 0.05) -> float:\n    return round(gross * (1.0 - iss_rate), 2)",
+    "latency_ms": 66.44,
+    "updated_at": "2027-01-02T09:59:12.568565+00:00"
+  },
+  "gen3_enterprise_30_calc_finops_savings": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `cloud_savings_pct(cloud_usd: float, local_usd: float) -> float` returning `round(((cloud_usd - local_usd) / cloud_usd) * 100.0, 2)`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def cloud_savings_pct(cloud_usd: float, local_usd: float) -> float:\n    if cloud_usd == 0:\n        return 0.0\n    return round(((cloud_usd - local_usd) / cloud_usd) * 100.0, 2)",
+    "latency_ms": 67.06,
+    "updated_at": "2027-01-02T09:59:12.568565+00:00"
+  },
+  "gen3_enterprise_32_check_rate_limit": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `allow_request(current_count: int, max_rpm: int) -> bool` returning `current_count < max_rpm`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def allow_request(current_count: int, max_rpm: int) -> bool:\n    return current_count < max_rpm",
+    "latency_ms": 65.66,
+    "updated_at": "2027-01-02T09:59:12.568565+00:00"
+  },
+  "gen3_enterprise_31_validate_json_keys": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `has_required_keys(obj: dict, keys: list[str]) -> bool` returning `all(k in obj for k in keys)`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def has_required_keys(obj: dict, keys: list[str]) -> bool:\n    return all(k in obj for k in keys)",
+    "latency_ms": 66.29,
+    "updated_at": "2027-01-02T09:59:12.568565+00:00"
+  },
+  "gen3_enterprise_33_calc_margin_pct": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `gross_margin(revenue: float, cost: float) -> float` returning `round(((revenue - cost) / revenue) * 100.0, 2)` if `revenue > 0` else `0.0`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def gross_margin(revenue: float, cost: float) -> float:\n    if revenue > 0:\n        return round(((revenue - cost) / revenue) * 100.0, 2)\n    else:\n        return 0.0",
+    "latency_ms": 67.88,
+    "updated_at": "2027-01-02T09:59:22.872034+00:00"
+  },
+  "gen3_enterprise_35_calc_exponential_backoff": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `backoff_ms(attempt: int, base_ms: int = 100, cap_ms: int = 5000) -> int` returning `min(cap_ms, base_ms * (2 ** attempt))`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def backoff_ms(attempt: int, base_ms: int = 100, cap_ms: int = 5000) -> int:\n    return min(cap_ms, base_ms * (2 ** attempt))",
+    "latency_ms": 68.66,
+    "updated_at": "2027-01-02T09:59:22.872034+00:00"
+  },
+  "gen3_enterprise_34_clamp_gpu_batch": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `safe_batch_size(requested: int, vram_gb: int) -> int` returning `min(requested, max(1, vram_gb // 2))`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def safe_batch_size(requested: int, vram_gb: int) -> int:\n    return min(requested, max(1, vram_gb // 2))",
+    "latency_ms": 68.79,
+    "updated_at": "2027-01-02T09:59:22.872034+00:00"
+  },
+  "gen3_enterprise_36_split_chunks_overlap": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `chunk_text(text: str, size: int) -> list[str]` returning `[text[i:i+size] for i in range(0, len(text), size)]`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def chunk_text(text: str, size: int) -> list[str]:\n    return [text[i:i+size] for i in range(0, len(text), size)]",
+    "latency_ms": 67.63,
+    "updated_at": "2027-01-02T09:59:22.872034+00:00"
+  },
+  "gen3_enterprise_39_check_passport_ttl": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_passport_valid(issued_ts: float, ttl_sec: int, now_ts: float) -> bool` returning True if `0 <= (now_ts - issued_ts) <= ttl_sec`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def is_passport_valid(issued_ts: float, ttl_sec: int, now_ts: float) -> bool:\n    return 0 <= (now_ts - issued_ts) <= ttl_sec",
+    "latency_ms": 67.62,
+    "updated_at": "2027-01-02T09:59:33.161992+00:00"
+  },
+  "gen3_enterprise_38_sha256_commitment": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `zk_commit(payload: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256(payload.encode('utf-8')).hexdigest()`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import hashlib\n\ndef zk_commit(payload: str) -> str:\n    return hashlib.sha256(payload.encode('utf-8')).hexdigest()",
+    "latency_ms": 76.04,
+    "updated_at": "2027-01-02T09:59:33.177672+00:00"
+  },
+  "gen3_enterprise_37_verify_merkle_pair": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `merkle_parent(left_hex: str, right_hex: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256((left_hex + right_hex).encode('utf-8')).hexdigest()`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import hashlib\n\ndef merkle_parent(left_hex: str, right_hex: str) -> str:\n    return hashlib.sha256((left_hex + right_hex).encode('utf-8')).hexdigest()",
+    "latency_ms": 75.55,
+    "updated_at": "2027-01-02T09:59:33.161992+00:00"
+  },
+  "gen3_enterprise_40_constant_time_match": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `secure_eq(a: str, b: str) -> bool` that starts with `import hmac` and returns `hmac.compare_digest(a.encode(), b.encode())`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import hmac\n\ndef secure_eq(a: str, b: str) -> bool:\n    return hmac.compare_digest(a.encode(), b.encode())",
+    "latency_ms": 75.64,
+    "updated_at": "2027-01-02T09:59:33.177672+00:00"
+  },
+  "gen3_enterprise_41_verify_chain_link": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_valid_link(prev_block: dict, curr_block: dict) -> bool` returning `curr_block.get('prev_hash') == prev_block.get('hash')`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def is_valid_link(prev_block: dict, curr_block: dict) -> bool:\n    return curr_block.get('prev_hash') == prev_block.get('hash')",
+    "latency_ms": 68.45,
+    "updated_at": "2027-01-02T09:59:43.441303+00:00"
+  },
+  "gen3_enterprise_42_generate_secure_nonce": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `new_nonce_hex(nbytes: int = 16) -> str` that starts with `import secrets` and returns `secrets.token_hex(nbytes)`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import secrets\n\ndef new_nonce_hex(nbytes: int = 16) -> str:\n    return secrets.token_hex(nbytes)",
+    "latency_ms": 81.18,
+    "updated_at": "2027-01-02T09:59:43.441303+00:00"
+  },
+  "gen3_enterprise_43_verify_hmac_sig": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `sign_hmac_hex(key: bytes, msg: bytes) -> str` that starts with `import hmac, hashlib` and returns `hmac.new(key, msg, hashlib.sha256).hexdigest()`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import hmac, hashlib\n\ndef sign_hmac_hex(key: bytes, msg: bytes) -> str:\n    return hmac.new(key, msg, hashlib.sha256).hexdigest()",
+    "latency_ms": 77.99,
+    "updated_at": "2027-01-02T09:59:43.441303+00:00"
+  },
+  "gen3_enterprise_47_merkle_root_two": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `merkle_root_2(h1: str, h2: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256((h1 + ':' + h2).encode('utf-8')).hexdigest()`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "import hashlib\n\ndef merkle_root_2(h1: str, h2: str) -> str:\n    return hashlib.sha256((h1 + ':' + h2).encode('utf-8')).hexdigest()",
+    "latency_ms": 75.2,
+    "updated_at": "2027-01-02T09:59:59.392852+00:00"
+  },
+  "gen3_enterprise_45_verify_sha256_len": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_sha256_hex(h: str) -> bool` returning True if `len(h) == 64 and all(c in '0123456789abcdef' for c in h.lower())`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def is_sha256_hex(h: str) -> bool:\n    return len(h) == 64 and all(c in '0123456789abcdef' for c in h.lower())",
+    "latency_ms": 66.1,
+    "updated_at": "2027-01-02T09:59:59.392852+00:00"
+  },
+  "gen3_enterprise_48_redact_hash_preview": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `short_fingerprint(h: str) -> str` returning `f'{h[:8]}...{h[-8:]}'` if `len(h) >= 16` else `h`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def short_fingerprint(h: str) -> str:\n    if len(h) >= 16:\n        return f'{h[:8]}...{h[-8:]}'\n    return h",
+    "latency_ms": 78.45,
+    "updated_at": "2027-01-02T09:59:59.392852+00:00"
+  },
+  "gen3_enterprise_46_xor_mask_bytes": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `xor_bytes(a: bytes, b: bytes) -> bytes` returning `bytes(x ^ y for x, y in zip(a, b))`. Optimize for deterministic zero-allocation execution in regulated enterprise pipelines.",
+    "verified_code": "def xor_bytes(a: bytes, b: bytes) -> bytes:\n    return bytes(x ^ y for x, y in zip(a, b))",
+    "latency_ms": 65.8,
+    "updated_at": "2027-01-02T09:59:59.392852+00:00"
+  },
+  "gen4_mask_mercosul_plate": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_plate(text: str) -> str` that starts with `import re` and replaces `\\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\\b` with `[REDACTED_PLATE]`.",
+    "verified_code": "import re\n\ndef mask_plate(text: str) -> str:\n    return re.sub(r'\\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\\b', '[REDACTED_PLATE]', text)",
+    "latency_ms": 67.92,
+    "updated_at": "2027-01-02T09:52:23.392162+00:00"
+  },
+  "gen4_mask_nfe_key": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_nfe(text: str) -> str` that starts with `import re` and replaces `\\b\\d{44}\\b` with `[REDACTED_NFE]`.",
+    "verified_code": "import re\n\ndef mask_nfe(text: str) -> str:\n    return re.sub(r'\\b\\d{44}\\b', '[REDACTED_NFE]', text)",
+    "latency_ms": 68.36,
+    "updated_at": "2027-01-02T09:52:23.392162+00:00"
+  },
+  "gen4_mask_pis_pasep": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_pis(text: str) -> str` that starts with `import re` and replaces `\\b\\d{3}\\.\\d{5}\\.\\d{2}-\\d\\b` with `[REDACTED_PIS]`.",
+    "verified_code": "import re\n\ndef mask_pis(text: str) -> str:\n    return re.sub(r'\\b\\d{3}\\.\\d{5}\\.\\d{2}-\\d\\b', '[REDACTED_PIS]', text)",
+    "latency_ms": 66.3,
+    "updated_at": "2027-01-02T09:52:23.392162+00:00"
+  },
+  "gen4_mask_voter_id": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_titulo(text: str) -> str` that starts with `import re` and replaces `\\b\\d{4}\\s\\d{4}\\s\\d{4}\\b` with `[REDACTED_TITULO]`.",
+    "verified_code": "import re\n\ndef mask_titulo(text: str) -> str:\n    return re.sub(r'\\b\\d{4}\\s\\d{4}\\s\\d{4}\\b', '[REDACTED_TITULO]', text)",
+    "latency_ms": 67.08,
+    "updated_at": "2027-01-02T09:52:23.392162+00:00"
+  },
+  "gen4_check_anpd_retention": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `is_retention_expired(days_stored: int, max_days: int = 1825) -> bool` returning `days_stored > max_days`.",
+    "verified_code": "def is_retention_expired(days_stored: int, max_days: int = 1825) -> bool:\n    return days_stored > max_days",
+    "latency_ms": 68.15,
+    "updated_at": "2027-01-02T09:52:33.659171+00:00"
+  },
+  "gen4_validate_cnpj_len": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `is_fourteen_digits(s: str) -> bool` returning True if `len([c for c in s if c.isdigit()]) == 14`.",
+    "verified_code": "def is_fourteen_digits(s: str) -> bool:\n    return len([c for c in s if c.isdigit()]) == 14",
+    "latency_ms": 66.65,
+    "updated_at": "2027-01-02T09:52:33.659171+00:00"
+  },
+  "gen4_validate_cpf_len": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `is_eleven_digits(s: str) -> bool` returning True if `len([c for c in s if c.isdigit()]) == 11`.",
+    "verified_code": "def is_eleven_digits(s: str) -> bool:\n    return len([c for c in s if c.isdigit()]) == 11",
+    "latency_ms": 67.49,
+    "updated_at": "2027-01-02T09:52:33.659171+00:00"
+  },
+  "gen4_redact_brl_currency": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `mask_brl(text: str) -> str` that starts with `import re` and replaces `R\\$\\s?[\\d\\.]+,\\d{2}` with `[REDACTED_BRL]`.",
+    "verified_code": "import re\n\ndef mask_brl(text: str) -> str:\n    return re.sub(r'R\\$\\s?[\\d\\.]+,\\d{2}', '[REDACTED_BRL]', text)",
+    "latency_ms": 8204.47,
+    "updated_at": "2027-01-02T01:33:24.070752+00:00"
+  },
+  "gen4_block_unsafe_deser": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_unsafe_deser(code: str) -> bool` returning True if any of `['pickle.loads', 'yaml.load(', 'marshal.loads', 'eval(']` is in `code`.",
+    "verified_code": "def has_unsafe_deser(code: str) -> bool:\n    unsafe_functions = ['pickle.loads', 'yaml.load(', 'marshal.loads', 'eval(']\n    return any(func in code for func in unsafe_functions)",
+    "latency_ms": 68.93,
+    "updated_at": "2027-01-02T09:52:46.682156+00:00"
+  },
+  "gen4_block_private_ipv4": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_private_ipv4(host: str) -> bool` returning True if `host.startswith(('10.', '192.168.', '172.16.', '172.31.'))`.",
+    "verified_code": "def is_private_ipv4(host: str) -> bool:\n    return host.startswith(('10.', '192.168.', '172.16.', '172.31.'))",
+    "latency_ms": 68.51,
+    "updated_at": "2027-01-02T09:52:46.682156+00:00"
+  },
+  "gen4_classify_data_tier": {
+    "agent": "strata-auditor",
+    "task": "Write a Python function `classify_lgpd_tier(has_health: bool, has_pii: bool) -> str` returning `'SENSITIVE_ART11'` if `has_health` else (`'PERSONAL_ART5'` if `has_pii` else `'PUBLIC'`).",
+    "verified_code": "def classify_lgpd_tier(has_health: bool, has_pii: bool) -> str:\n    if has_health:\n        return 'SENSITIVE_ART11'\n    elif has_pii:\n        return 'PERSONAL_ART5'\n    else:\n        return 'PUBLIC'",
+    "latency_ms": 69.68,
+    "updated_at": "2027-01-02T09:52:46.682156+00:00"
+  },
+  "gen4_block_jwt_alg_none": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_insecure_jwt_header(hdr: dict) -> bool` returning True if `str(hdr.get('alg', '')).lower() in {'', 'none'}`.",
+    "verified_code": "def is_insecure_jwt_header(hdr: dict) -> bool:\n    alg = str(hdr.get('alg', '')).lower()\n    return alg in {'', 'none'}",
+    "latency_ms": 67.17,
+    "updated_at": "2027-01-02T09:52:59.169666+00:00"
+  },
+  "gen4_block_xxe_doctype": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_xxe_entity(xml: str) -> bool` checking case-insensitively for `'<!doctype'` or `'<!entity'`.",
+    "verified_code": "def has_xxe_entity(xml: str) -> bool:\n    return '<!doctype' in xml.lower() or '<!entity' in xml.lower()",
+    "latency_ms": 67.93,
+    "updated_at": "2027-01-02T09:52:59.169666+00:00"
+  },
+  "gen4_block_dns_tunnel": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_suspicious_subdomain(domain: str) -> bool` returning True if any label in `domain.split('.')` has length `> 50`.",
+    "verified_code": "def is_suspicious_subdomain(domain: str) -> bool:\n    return any(len(label) > 50 for label in domain.split('.'))",
+    "latency_ms": 66.49,
+    "updated_at": "2027-01-02T09:52:59.169666+00:00"
+  },
+  "gen4_check_cors_origin": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_trusted_origin(origin: str, allowlist: list[str]) -> bool` returning `origin in allowlist and origin != '*'`.",
+    "verified_code": "def is_trusted_origin(origin: str, allowlist: list[str]) -> bool:\n    return origin in allowlist and origin != '*'",
+    "latency_ms": 67.34,
+    "updated_at": "2027-01-02T09:53:14.903064+00:00"
+  },
+  "gen4_strip_control_chars": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `remove_ctl(s: str) -> str` returning `''.join(ch for ch in s if ord(ch) >= 32)`.",
+    "verified_code": "def remove_ctl(s: str) -> str:\n    return ''.join(ch for ch in s if ord(ch) >= 32)",
+    "latency_ms": 67.56,
+    "updated_at": "2027-01-02T09:53:14.903064+00:00"
+  },
+  "gen4_block_proto_pollution": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `has_proto_key(keys: list[str]) -> bool` returning True if any of `{'__proto__', 'constructor', 'prototype'}` is in `keys`.",
+    "verified_code": "def has_proto_key(keys: list[str]) -> bool:\n    return any(key in keys for key in {'__proto__', 'constructor', 'prototype'})",
+    "latency_ms": 67.83,
+    "updated_at": "2027-01-02T09:53:14.903064+00:00"
+  },
+  "gen4_block_symlink_escape": {
+    "agent": "strata-mcp-guard",
+    "task": "Write a Python function `is_within_root(root: str, target: str) -> bool` that starts with `import os` and returns `os.path.abspath(target).startswith(os.path.abspath(root))`.",
+    "verified_code": "import os\n\ndef is_within_root(root: str, target: str) -> bool:\n    return os.path.abspath(target).startswith(os.path.abspath(root))",
+    "latency_ms": 67.93,
+    "updated_at": "2027-01-02T09:53:14.903064+00:00"
+  },
+  "gen4_calc_price_pmt": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `price_installment(pv: float, rate: float, n: int) -> float` returning `round(pv * (rate * (1 + rate)**n) / ((1 + rate)**n - 1), 2)`.",
+    "verified_code": "def price_installment(pv: float, rate: float, n: int) -> float:\n    return round(pv * (rate * (1 + rate)**n) / ((1 + rate)**n - 1), 2)",
+    "latency_ms": 67.6,
+    "updated_at": "2027-01-02T09:53:25.201623+00:00"
+  },
+  "gen4_estimate_vram_q4": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `est_vram_gb(params_b: float, overhead_gb: float = 1.2) -> float` returning `round(params_b * 0.58 + overhead_gb, 2)`.",
+    "verified_code": "def est_vram_gb(params_b: float, overhead_gb: float = 1.2) -> float:\n    return round(params_b * 0.58 + overhead_gb, 2)",
+    "latency_ms": 67.49,
+    "updated_at": "2027-01-02T09:53:25.201623+00:00"
+  },
+  "gen4_calc_breakeven": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `breakeven_units(fixed_cost: float, price: float, var_cost: float) -> int` returning `int(-(-fixed_cost // (price - var_cost)))`.",
+    "verified_code": "def breakeven_units(fixed_cost: float, price: float, var_cost: float) -> int:\n    return int(-(-fixed_cost // (price - var_cost)))",
+    "latency_ms": 67.05,
+    "updated_at": "2027-01-02T09:53:25.201623+00:00"
+  },
+  "gen4_circuit_breaker": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `circuit_open(failures: int, threshold: int = 5) -> bool` returning `failures >= threshold`.",
+    "verified_code": "def circuit_open(failures: int, threshold: int = 5) -> bool:\n    return failures >= threshold",
+    "latency_ms": 66.54,
+    "updated_at": "2027-01-02T09:53:25.201623+00:00"
+  },
+  "gen4_format_brl_str": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `fmt_brl(val: float) -> str` returning `'R$ ' + f'{val:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')`.",
+    "verified_code": "def fmt_brl(val: float) -> str:\n    return 'R$ ' + f'{val:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')",
+    "latency_ms": 67.33,
+    "updated_at": "2027-01-02T09:53:35.504649+00:00"
+  },
+  "gen4_tri_hybrid_split": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `split_layers(total_layers: int, vram_ratio: float = 0.7) -> tuple[int, int]` returning `(int(total_layers * vram_ratio), total_layers - int(total_layers * vram_ratio))`.",
+    "verified_code": "def split_layers(total_layers: int, vram_ratio: float = 0.7) -> tuple[int, int]:\n    return (int(total_layers * vram_ratio), total_layers - int(total_layers * vram_ratio))",
+    "latency_ms": 67.09,
+    "updated_at": "2027-01-02T09:53:35.504649+00:00"
+  },
+  "gen4_dedup_ordered": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `dedup_list(items: list) -> list` returning `list(dict.fromkeys(items))`.",
+    "verified_code": "def dedup_list(items: list) -> list:\n    return list(dict.fromkeys(items))",
+    "latency_ms": 66.54,
+    "updated_at": "2027-01-02T09:53:35.504649+00:00"
+  },
+  "gen4_tokens_per_sec": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `calc_tps(tokens: int, elapsed_ms: float) -> float` returning `round(tokens / (elapsed_ms / 1000.0), 2)` if `elapsed_ms > 0` else `0.0`.",
+    "verified_code": "def calc_tps(tokens: int, elapsed_ms: float) -> float:\n    if elapsed_ms > 0:\n        return round(tokens / (elapsed_ms / 1000.0), 2)\n    else:\n        return 0.0",
+    "latency_ms": 66.65,
+    "updated_at": "2027-01-02T09:53:35.504649+00:00"
+  },
+  "gen4_pbkdf2_hex": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `derive_key_hex(secret: bytes, salt: bytes) -> str` that starts with `import hashlib` and returns `hashlib.pbkdf2_hmac('sha256', secret, salt, 10000).hex()`.",
+    "verified_code": "import hashlib\n\ndef derive_key_hex(secret: bytes, salt: bytes) -> str:\n    return hashlib.pbkdf2_hmac('sha256', secret, salt, 10000).hex()",
+    "latency_ms": 81.85,
+    "updated_at": "2027-01-02T09:53:45.807017+00:00"
+  },
+  "gen4_sla_uptime_pct": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `uptime_pct(total_sec: float, down_sec: float) -> float` returning `round(((total_sec - down_sec) / total_sec) * 100.0, 4)`.",
+    "verified_code": "def uptime_pct(total_sec: float, down_sec: float) -> float:\n    return round(((total_sec - down_sec) / total_sec) * 100.0, 4)",
+    "latency_ms": 67.72,
+    "updated_at": "2027-01-02T09:53:45.791020+00:00"
+  },
+  "gen4_calc_npv_simple": {
+    "agent": "strata-architect",
+    "task": "Write a Python function `simple_npv(rate: float, cashflows: list[float]) -> float` returning `round(sum(cf / ((1 + rate) ** t) for t, cf in enumerate(cashflows)), 2)`.",
+    "verified_code": "def simple_npv(rate: float, cashflows: list[float]) -> float:\n    return round(sum(cf / ((1 + rate) ** t) for t, cf in enumerate(cashflows)), 2)",
+    "latency_ms": 67.82,
+    "updated_at": "2027-01-02T09:53:45.791020+00:00"
+  },
+  "gen4_verify_merkle_step": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `step_merkle(curr_hash: str, sibling_hash: str, is_left: bool) -> str` that starts with `import hashlib` and hashes `(sibling_hash + curr_hash)` if `is_left` else `(curr_hash + sibling_hash)`.",
+    "verified_code": "import hashlib\n\ndef step_merkle(curr_hash: str, sibling_hash: str, is_left: bool) -> str:\n    if is_left:\n        combined_hash = sibling_hash + curr_hash\n    else:\n        combined_hash = curr_hash + sibling_hash\n    return hashlib.sha256(combined_hash.encode()).hexdigest()",
+    "latency_ms": 76.57,
+    "updated_at": "2027-01-02T09:53:45.807017+00:00"
+  },
+  "gen4_anti_replay_nonce": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `accept_nonce(nonce: str, seen: set) -> bool` returning False if `nonce in seen` else `(seen.add(nonce) or True)`.",
+    "verified_code": "def accept_nonce(nonce: str, seen: set) -> bool:\n    return False if nonce in seen else (seen.add(nonce) or True)",
+    "latency_ms": 68.85,
+    "updated_at": "2027-01-02T09:53:56.094195+00:00"
+  },
+  "gen4_sign_http_header": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `make_sig_header(key: bytes, ts: str, body: str) -> str` that starts with `import hmac, hashlib` and returns `hmac.new(key, f'{ts}.{body}'.encode(), hashlib.sha256).hexdigest()`.",
+    "verified_code": "import hmac\nimport hashlib\n\ndef make_sig_header(key: bytes, ts: str, body: str) -> str:\n    return hmac.new(key, f'{ts}.{body}'.encode(), hashlib.sha256).hexdigest()",
+    "latency_ms": 77.63,
+    "updated_at": "2027-01-02T09:53:56.094195+00:00"
+  },
+  "gen4_hamming_hex": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `hex_diff_count(a: str, b: str) -> int` returning `sum(x != y for x, y in zip(a, b))`.",
+    "verified_code": "def hex_diff_count(a: str, b: str) -> int:\n    return sum(x != y for x, y in zip(a, b))",
+    "latency_ms": 65.95,
+    "updated_at": "2027-01-02T09:53:56.094195+00:00"
+  },
+  "gen4_check_pem_header": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_ed25519_pem(pem: str) -> bool` returning True if `'BEGIN PUBLIC KEY'` in `pem` and `'END PUBLIC KEY'` in `pem`.",
+    "verified_code": "def is_ed25519_pem(pem: str) -> bool:\n    return 'BEGIN PUBLIC KEY' in pem and 'END PUBLIC KEY' in pem",
+    "latency_ms": 67.74,
+    "updated_at": "2027-01-02T09:53:56.094195+00:00"
+  },
+  "gen4_seal_agent_handoff": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `handoff_token(src: str, dst: str, task_hash: str) -> str` that starts with `import hashlib` and returns `hashlib.sha256(f'{src}->{dst}:{task_hash}'.encode()).hexdigest()`.",
+    "verified_code": "import hashlib\n\ndef handoff_token(src: str, dst: str, task_hash: str) -> str:\n    return hashlib.sha256(f'{src}->{dst}:{task_hash}'.encode()).hexdigest()",
+    "latency_ms": 75.32,
+    "updated_at": "2027-01-02T09:54:06.405586+00:00"
+  },
+  "gen4_hash_string_list": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `batch_digest(items: list[str]) -> str` that starts with `import hashlib` and returns `hashlib.sha256('|'.join(items).encode('utf-8')).hexdigest()`.",
+    "verified_code": "import hashlib\n\ndef batch_digest(items: list[str]) -> str:\n    return hashlib.sha256('|'.join(items).encode('utf-8')).hexdigest()",
+    "latency_ms": 75.6,
+    "updated_at": "2027-01-02T09:54:06.405586+00:00"
+  },
+  "gen4_verify_receipt_fields": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_valid_receipt(rec: dict) -> bool` returning `all(k in rec for k in ('block_index', 'block_hash', 'ed25519_signature_b64'))`.",
+    "verified_code": "def is_valid_receipt(rec: dict) -> bool:\n    return all(k in rec for k in ('block_index', 'block_hash', 'ed25519_signature_b64'))",
+    "latency_ms": 67.84,
+    "updated_at": "2027-01-02T09:54:06.389602+00:00"
+  },
+  "gen4_utc_timestamp_ok": {
+    "agent": "strata-crypto-witness",
+    "task": "Write a Python function `is_fresh_ts(msg_ts: float, now_ts: float, skew_sec: int = 30) -> bool` returning `abs(now_ts - msg_ts) <= skew_sec`.",
+    "verified_code": "def is_fresh_ts(msg_ts: float, now_ts: float, skew_sec: int = 30) -> bool:\n    return abs(now_ts - msg_ts) <= skew_sec",
+    "latency_ms": 68.27,
+    "updated_at": "2027-01-02T09:54:06.389602+00:00"
+  }
+}

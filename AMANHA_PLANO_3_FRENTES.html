@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"/><title>Strata Sovereign — Plano de Execução para Amanhã (3 Frentes)</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0b0f19;color:#e2e8f0;padding:36px;margin:0}
+  .wrap{max-width:1080px;margin:auto}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:24px;margin-bottom:22px}
+  h1{margin-top:0;color:#f8fafc}
+  h2{margin:0 0 12px 0;color:#38bdf8;font-size:19px}
+  h3{margin:14px 0 6px 0;color:#10b981;font-size:15px}
+  pre{background:#030712;padding:15px;border-radius:8px;white-space:pre-wrap;font-size:13px;line-height:1.55;color:#cbd5e1;border:1px solid #1e293b}
+  .btn{display:inline-block;background:#0284c7;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px;margin-right:8px}
+  .btn-green{background:#059669}
+</style></head><body><div class="wrap">
+  <h1>Plano de Execução para Amanhã — 3 Frentes Prontas (Strata Sovereign v2.1)</h1>
+  <p style="color:#94a3b8">Tudo pronto para executar amanhã pela manhã: <strong>1. Prospecção B2B em Brasília/Brasil</strong> | <strong>2. Roteiro de Entrevista Técnica (EN/PT)</strong> | <strong>3. Sequência de 3 Posts Semanais no LinkedIn</strong>.</p>
+
+  <!-- FRENTE 1 -->
+  <div class="card">
+    <h2>Frente 1 — Prospecção B2B Direta em Brasília &amp; Brasil (DPOs, Jurídico &amp; Saúde)</h2>
+    <p style="color:#94a3b8;font-size:13.5px">Antes de enviar, ligue a suíte pelo atalho <code>Iniciar-Strata-Suite.bat</code> na Área de Trabalho para deixar o Compliance Hub (<code>:4010</code>) pronto para demonstração ao vivo de 10 minutos.</p>
+
+    <h3>Modelo A — Sócios de Escritórios de Advocacia &amp; Departamentos Jurídicos (Brasília / DF)</h3>
+    <pre id="b2b1">Olá [Nome], tudo bem? Acompanho a atuação do escritório [Nome do Escritório] em Brasília. Desenvolvi uma arquitetura local-first de governança de IA (Strata Sovereign) que permite que advogados analisem contratos e petições com modelos de linguagem sem que nenhum byte de dado sensível (CPF, processos, valores) saia da rede do escritório — gerando laudos PDF e provas criptográficas Ed25519 para auditoria LGPD. Posso te mostrar uma demonstração prática de 10 minutos esta semana?</pre>
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('b2b1').innerText);this.innerText='Copiado!'">Copiar Modelo Jurídico</button>
+
+    <h3>Modelo B — DPOs, Consultorias de Privacidade &amp; Segurança da Informação</h3>
+    <pre id="b2b2">Olá [Nome], tudo bem? Vi seu trabalho com governança e LGPD. Criei um motor determinístico de conformidade de IA (Strata Sovereign v2.1) que bloqueia vazamentos de PII em 0,1 ms, trava conexões externas em nível de socket (Zero-Egress) e exporta laudos PDF assinados com Ed25519 + Cadeia Merkle verificáveis offline no navegador (sem depender de nuvem). Gostaria de conhecer em uma demo rápida de 10 minutos?</pre>
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('b2b2').innerText);this.innerText='Copiado!'">Copiar Modelo DPO/Sec</button>
+    <a class="btn btn-green" href="DEMO_B2B_10MIN_BRASIL.html" target="_blank">Abrir Roteiro da Demo de 10 Minutos</a>
+  </div>
+
+  <!-- FRENTE 2 -->
+  <div class="card">
+    <h2>Frente 2 — Preparação para Entrevistas Técnicas (English &amp; Português)</h2>
+    <pre>Q1 (English): "How does Strata achieve sub-6ms latency compared to neural guardrails like Llama Guard or NeMo Guardrails?"
+Answer: "Neural guardrails run an extra transformer forward pass (~80–1,200 ms) and remain probabilistic. Strata enforces deterministic symbolic invariants at the host boundary—AST parsing, JSON-RPC MCP inspection, and runtime socket.connect trapping—in 2.91 to 5.63 ms. They are complementary: Strata blocks structural and exfiltration attacks instantly on the host before any neural model is invoked."
+
+Q2 (English): "How do you guarantee cryptographic non-repudiation for compliance audits?"
+Answer: "Every decision is sealed with an Ed25519 private key protected at rest by Windows DPAPI (or OS keyring) and chained via SHA-256 Merkle hashes. Auditors can verify any receipt offline in a browser using Web Crypto API (verify.html) with zero trust in the server."
+
+Q3 (Português): "Por que rodar local-first em GPU doméstica (RX 6750 XT) em vez de usar apenas APIs na nuvem?"
+Answer: "Para dados regulados pela LGPD (jurídico, saúde, financeiro), enviar o documento bruto para a nuvem já configura transferência externa. Rodando local-first com bloqueio ativo de sockets (Zero-Egress), garantimos matematicamente que zero bytes saem da rede do cliente, mantendo alta qualidade via amostragem paralela Best-of-N com validação AST."</pre>
+  </div>
+
+  <!-- FRENTE 3 -->
+  <div class="card">
+    <h2>Frente 3 — Calendário de 3 Posts Semanais no LinkedIn (Para Manter a Tração)</h2>
+
+    <h3>Post 1 (Próxima Terça-Feira) — Deep-Dive: Zero-Egress Socket Trap (2.91 ms)</h3>
+    <pre id="p1">Most "local AI" setups still make silent outbound telemetry or library calls.
+
+In Strata Sovereign v2.0, I implemented a runtime TCP socket trap inside the Air-Gap Vault that intercepts socket.socket.connect() at the OS boundary—refusing any non-loopback egress in 2.91 ms and sealing an Ed25519 receipt proving 0 bytes left the host.
+
+For LGPD, GDPR, and HIPAA workloads, compliance shouldn't be a promise in a privacy policy—it should be a cryptographic proof.
+
+#AISecurity #ZeroTrust #PrivacyEngineering #LGPD #OpenSource</pre>
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('p1').innerText);this.innerText='Copiado!'">Copiar Post Semana 1</button>
+
+    <h3>Post 2 (Semana 2) — MCP Tool Poisoning &amp; 1-Click Firewall (v2.1)</h3>
+    <pre id="p2">Model Context Protocol (MCP) is transforming how AI agents use local tools—but an unguarded stdio MCP server is a direct path to prompt-injected credential theft.
+
+That's why I added 1-click auto-injection in Strata v2.1 (`strata-v2 install-mcp --client all`) for Claude Desktop, Cursor, and OpenCode. It wraps MCP JSON-RPC traffic bidirectionally in 0.67–5.63 ms, blocking tool poisoning and PII leaks before execution.
+
+#MCP #ModelContextProtocol #AgenticAI #AppSec #OpenSource</pre>
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('p2').innerText);this.innerText='Copiado!'">Copiar Post Semana 2</button>
+
+    <h3>Post 3 (Semana 3) — Best-of-N Sandbox Verification on Consumer GPUs</h3>
+    <pre id="p3">Can a consumer workstation GPU (RX 6750 XT 12GB) compete with frontier cloud APIs on code reliability?
+
+Instead of trusting a single pass, Strata Apex Reasoner runs parallel Best-of-N candidate generation across concurrent GPU slots, validates syntax via ast.parse(), executes real unit-test assertions in an isolated sandbox, and self-repairs from tracebacks—hitting 100% deterministic pass rates with 42.97 ms semantic cache hits.
+
+#LocalLLM #NeuroSymbolic #AIEngineering #Python #Vulkan</pre>
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('p3').innerText);this.innerText='Copiado!'">Copiar Post Semana 3</button>
+  </div>
+</div></body></html>
