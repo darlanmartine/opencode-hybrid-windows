@@ -4,7 +4,7 @@ HTML_TOP = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Strata Blindagem LGPD</title>
+  <title>Strata Privacy Shield — AI Zero-Upload Redaction</title>
   <style>
     :root { --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --border-strong:#cbd5e1; --text:#0f172a; --muted:#475569; --primary:#059669; --blue:#2563eb; --indigo:#4f46e5; --danger:#dc2626; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -14,7 +14,7 @@ HTML_TOP = """<!DOCTYPE html>
     .logo-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-icon { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #059669, #2563eb); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; }
     .logo-tag { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #ecfdf5; color: var(--primary); border: 1px solid #a7f3d0; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 78px 24px 60px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 72px 24px 60px; }
     .hero { text-align: center; max-width: 760px; margin: 0 auto 26px; }
     .hero h1 { font-size: 30px; font-weight: 800; margin: 0 0 10px; }
     .hero p { font-size: 15px; color: var(--muted); margin: 0 0 16px; }
@@ -49,21 +49,26 @@ HTML_TOP = """<!DOCTYPE html>
 <body>
   <div class="toast" id="toastBox">OK</div>
   <nav class="navbar"><div class="nav-inner">
-    <div class="logo-wrap"><div class="logo-icon">S</div><strong>Strata Blindagem</strong><span class="logo-tag" id="ocrPill">LGPD Zero-Upload &bull; Local</span></div>
+    <div class="logo-wrap"><div class="logo-icon">S</div><strong>Strata Shield</strong><span class="logo-tag" id="ocrPill">Zero-Upload &bull; Local</span></div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <select id="langSelect" onchange="mudarIdioma(this.value)">
+        <option value="pt">Português (BR)</option>
+        <option value="en">English (US)</option>
+        <option value="es">Español</option>
+      </select>
       <select id="sessionSelect" onchange="carregarSessaoSalva(this.value)"><option value="">Histórico de Sessões</option></select>
-      <button type="button" class="btn-secondary" onclick="toggleSettings()">Configurar Motor IA</button>
-      <button type="button" class="btn-danger" onclick="limparTela()">Limpar</button>
+      <button type="button" class="btn-secondary" id="btnSettings" onclick="toggleSettings()">Configurar Motor IA</button>
+      <button type="button" class="btn-danger" id="btnClear" onclick="limparTela()">Limpar</button>
     </div>
   </div></nav>
   <main class="container">
     <section class="hero">
-      <h1>Use Inteligência Artificial nos seus documentos sem expor dados sigilosos</h1>
-      <p>Arraste contratos, processos, prontuários ou planilhas fiscais. O Strata oculta CPFs, nomes e valores localmente e reconstitui o documento pronto em segundos.</p>
-      <button type="button" class="btn-secondary" onclick="carregarDemonstracao()">Testar com Contrato de Exemplo</button>
+      <h1 id="heroTitle">Use Inteligência Artificial nos seus documentos sem expor dados sigilosos</h1>
+      <p id="heroSub">Arraste contratos, processos, prontuários ou planilhas fiscais. O Strata oculta CPFs, nomes e valores localmente e reconstitui o documento pronto em segundos.</p>
+      <button type="button" class="btn-secondary" id="btnDemo" onclick="carregarDemonstracao()">Testar com Contrato de Exemplo</button>
     </section>
     <div class="settings-drawer" id="settingsDrawer">
-      <strong>Provedor IA:</strong>
+      <strong id="lblProvider">Provedor IA:</strong>
       <select id="aiProvider" onchange="ajustarEndpoint()">
         <option value="strata">Strata Proxy Local (4000)</option>
         <option value="ollama">Ollama Local (11434)</option>
@@ -74,71 +79,70 @@ HTML_TOP = """<!DOCTYPE html>
     </div>
     <div class="upload-card" id="dropZone" onclick="document.getElementById('fileInput').click()">
       <input type="file" id="fileInput" accept=".pdf,.docx,.xlsx,.txt" multiple style="display:none" onchange="enviarLoteLocal(this.files)">
-      <div style="font-size:16px; font-weight:700; margin-bottom:6px;">+ Arraste seus arquivos aqui (.PDF, .DOCX, .XLSX, .TXT) ou clique para selecionar</div>
+      <div id="dropTitle" style="font-size:16px; font-weight:700; margin-bottom:6px;">+ Arraste seus arquivos aqui (.PDF, .DOCX, .XLSX, .TXT) ou clique para selecionar</div>
       <div id="fileStatus" style="font-size:13px; color:#475569;">Suporta PDF digital, PDF escaneado (OCR), Word e Excel.</div>
     </div>
     <section class="metrics-strip">
-      <div class="metric-box"><div class="metric-label">Entidades Protegidas</div><div class="metric-val" style="color:#059669;" id="metricCount">0</div></div>
-      <div class="metric-box"><div class="metric-label">Exposição Externa</div><div class="metric-val" style="color:#2563eb;">0 KB (Zero-Upload)</div></div>
-      <div class="metric-box"><div class="metric-label">Risco LGPD</div><div class="metric-val" id="metricRisk">Aguardando</div></div>
-      <div class="metric-box"><div class="metric-label">Tempo</div><div class="metric-val" id="metricTime">-- ms</div></div>
+      <div class="metric-box"><div class="metric-label" id="lblMet1">Entidades Protegidas</div><div class="metric-val" style="color:#059669;" id="metricCount">0</div></div>
+      <div class="metric-box"><div class="metric-label" id="lblMet2">Exposição Externa</div><div class="metric-val" style="color:#2563eb;">0 KB (Zero-Upload)</div></div>
+      <div class="metric-box"><div class="metric-label" id="lblMet3">Risco de Privacidade</div><div class="metric-val" id="metricRisk">Aguardando</div></div>
+      <div class="metric-box"><div class="metric-label" id="lblMet4">Tempo</div><div class="metric-val" id="metricTime">-- ms</div></div>
     </section>
     <section class="shield-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div><strong>Cofre de Dados Protegidos</strong> <span id="areaDetectedBadge" style="margin-left:8px; font-size:12px; color:#4338ca; background:#eef2ff; padding:3px 10px; border-radius:999px;">Detecção Automática</span></div>
-        <button type="button" class="btn-secondary" onclick="exportarArquivo('xlsx')">Baixar Planilha Auditoria (.XLSX)</button>
+        <div><strong id="lblVault">Cofre de Dados Protegidos</strong> <span id="areaDetectedBadge" style="margin-left:8px; font-size:12px; color:#4338ca; background:#eef2ff; padding:3px 10px; border-radius:999px;">Detecção Automática</span></div>
+        <button type="button" class="btn-secondary" id="btnExportXlsx" onclick="exportarArquivo('xlsx')">Baixar Planilha Auditoria (.XLSX)</button>
       </div>
       <div class="token-list" id="tokenList" style="color:#475569; font-size:13px;">Nenhum dado sensível processado ainda.</div>
       <div style="display:flex; gap:8px; padding-top:10px; border-top:1px solid #e2e8f0;">
         <input type="text" id="termoManual" placeholder="Ocultar palavra ou sigla extra..." style="flex:1;">
-        <button type="button" class="btn-secondary" onclick="adicionarTermoManual()">+ Ocultar Termo</button>
+        <button type="button" class="btn-secondary" id="btnAddTerm" onclick="adicionarTermoManual()">+ Ocultar Termo</button>
       </div>
     </section>
     <section class="workspace-grid">
       <div class="step-card">
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>1. Documento Original</strong><span id="docPages" style="font-size:12px; color:#475569;"></span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong id="lblBox1">1. Documento Original</strong><span id="docPages" style="font-size:12px; color:#475569;"></span></div>
         <textarea id="inputOriginal" placeholder="Solte um arquivo acima ou cole seu texto aqui..."></textarea>
         <div class="btn-row">
-          <button type="button" class="btn-primary" onclick="executarBlindagem()">Blindar Documento</button>
+          <button type="button" class="btn-primary" id="btnShield" onclick="executarBlindagem()">Blindar Documento</button>
           <select id="taskPreset" onchange="if(textoBlindadoBase) aplicarFiltroSeletivo()">
-            <option value="padrao">Tarefa: Análise Completa</option>
-            <option value="cronologia">Tarefa: Linha do Tempo</option>
-            <option value="riscos">Tarefa: Mapa de Riscos</option>
-            <option value="valores">Tarefa: Auditoria de Valores</option>
+            <option value="padrao" id="optTask1">Tarefa: Análise Completa</option>
+            <option value="cronologia" id="optTask2">Tarefa: Linha do Tempo</option>
+            <option value="riscos" id="optTask3">Tarefa: Mapa de Riscos</option>
+            <option value="valores" id="optTask4">Tarefa: Auditoria de Valores</option>
           </select>
           <button type="button" class="btn-indigo" id="btnAutoIA" onclick="executarFluxoCompleto1Clique()">Executar IA (1-Clique)</button>
         </div>
       </div>
       <div class="step-card">
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>2. Texto Blindado (Seguro para IA)</strong><span id="statsBadge" style="font-size:12px; color:#059669; font-weight:700;"></span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong id="lblBox2">2. Texto Blindado (Seguro para IA)</strong><span id="statsBadge" style="font-size:12px; color:#059669; font-weight:700;"></span></div>
         <textarea id="outputBlindado" style="display:none;" readonly></textarea>
         <div class="preview-box" id="previewBlindado">O texto anonimizado aparecerá aqui...</div>
         <div class="btn-row">
-          <button type="button" class="btn-blue" onclick="copiarTexto('outputBlindado')">Copiar Prompt Seguro</button>
-          <button type="button" class="btn-secondary" onclick="exportarArquivo('certificado_pdf')">Certificado LGPD (.PDF)</button>
-          <button type="button" class="btn-danger" onclick="baixarPdfTarjado()">Tarjar PDF Original (Tarja Preta)</button>
+          <button type="button" class="btn-blue" id="btnCopySafe" onclick="copiarTexto('outputBlindado')">Copiar Prompt Seguro</button>
+          <button type="button" class="btn-secondary" id="btnCertPdf" onclick="exportarArquivo('certificado_pdf')">Certificado LGPD (.PDF)</button>
+          <button type="button" class="btn-danger" id="btnRedactPdf" onclick="baixarPdfTarjado()">Tarjar PDF Original (Tarja Preta)</button>
         </div>
       </div>
     </section>
     <section class="workspace-grid">
       <div class="step-card">
-        <div style="margin-bottom:8px;"><strong>3. Retorno da Inteligência Artificial</strong></div>
+        <div style="margin-bottom:8px;"><strong id="lblBox3">3. Retorno da Inteligência Artificial</strong></div>
         <textarea id="inputRespostaIA" placeholder="Cole aqui a resposta da IA..."></textarea>
-        <div class="btn-row"><button type="button" class="btn-primary" onclick="restaurarDocumentoFinal()">Restaurar Dados Originais</button></div>
+        <div class="btn-row"><button type="button" class="btn-primary" id="btnRestore" onclick="restaurarDocumentoFinal()">Restaurar Dados Originais</button></div>
       </div>
       <div class="step-card">
-        <div style="margin-bottom:8px;"><strong>4. Documento Final Pronto</strong></div>
+        <div style="margin-bottom:8px;"><strong id="lblBox4">4. Documento Final Pronto</strong></div>
         <textarea id="outputFinal" readonly placeholder="O documento final pronto aparecerá aqui..."></textarea>
         <div class="btn-row">
-          <button type="button" class="btn-blue" onclick="copiarTexto('outputFinal')">Copiar</button>
-          <button type="button" class="btn-primary" onclick="exportarArquivo('docx')">Baixar Word (.DOCX)</button>
-          <button type="button" class="btn-secondary" onclick="exportarArquivo('pdf')">Baixar PDF (.PDF)</button>
+          <button type="button" class="btn-blue" id="btnCopyFinal" onclick="copiarTexto('outputFinal')">Copiar</button>
+          <button type="button" class="btn-primary" id="btnDownDocx" onclick="exportarArquivo('docx')">Baixar Word (.DOCX)</button>
+          <button type="button" class="btn-secondary" id="btnDownPdf" onclick="exportarArquivo('pdf')">Baixar PDF (.PDF)</button>
         </div>
       </div>
     </section>
     <div style="font-size:12px; color:#475569; display:flex; justify-content:space-between;" id="auditFooter">
-      <span id="auditHash">Cofre SQLite ativo</span><span>Strata Sovereign Enterprise</span>
+      <span id="auditHash">Cofre SQLite ativo</span><span>Strata Sovereign Enterprise (Global Edition)</span>
     </div>
   </main>
 """
-

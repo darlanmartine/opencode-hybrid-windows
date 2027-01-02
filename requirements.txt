@@ -1,7 +1,0 @@
-﻿pypdf
-python-docx
-reportlab
-openpyxl
-pymupdf
-rapidocr-onnxruntime
-pyinstaller
